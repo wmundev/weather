@@ -10,9 +10,10 @@ using NSubstitute;
 using Weather.API.IntegrationTests.setup;
 using weather_backend;
 using weather_backend.ActionFilter;
-using weather_repository.DynamoDb;
+using weather_backend.Contracts.Responses;
+using weather_repository.EmailCode;
+using weather_repository.Entities;
 using Xunit;
-using weather_domain.DatabaseEntities;
 
 namespace Weather.API.IntegrationTests.Controllers
 {
@@ -30,7 +31,7 @@ namespace Weather.API.IntegrationTests.Controllers
         [Fact]
         public async Task GetEmailCode_WhenTheApiKeyIsValid_ShouldReturnTheCode()
         {
-            var mockDynamo = Substitute.For<IDynamoDbClient>();
+            var mockDynamo = Substitute.For<IEmailCodeRepository>();
             var expectedEntity = new EmailCodeEntity { Id = 123, Code = "TEST-CODE", Email = "test@example.com" };
             mockDynamo.LoadEmailCode().Returns(expectedEntity);
             var client = CreateClient(mockDynamo, ApiKey);
@@ -38,11 +39,25 @@ namespace Weather.API.IntegrationTests.Controllers
             var response = await client.SendAsync(Request(ApiKey));
 
             response.EnsureSuccessStatusCode();
-            var content = await response.Content.ReadFromJsonAsync<EmailCodeEntity>();
+            var content = await response.Content.ReadFromJsonAsync<EmailCodeResponse>();
             Assert.NotNull(content);
             Assert.Equal(expectedEntity.Id, content.Id);
             Assert.Equal(expectedEntity.Code, content.Code);
             Assert.Equal(expectedEntity.Email, content.Email);
+        }
+
+        [Fact]
+        public async Task GetEmailCode_WhenTheApiKeyIsValid_ShouldKeepTheWireShape()
+        {
+            var mockDynamo = Substitute.For<IEmailCodeRepository>();
+            mockDynamo.LoadEmailCode().Returns(new EmailCodeEntity { Id = 123, Code = "TEST-CODE", Email = "test@example.com" });
+            var client = CreateClient(mockDynamo, ApiKey);
+
+            var response = await client.SendAsync(Request(ApiKey));
+
+            response.EnsureSuccessStatusCode();
+            // The response is a DTO now rather than the DynamoDB row, but callers must see the same JSON.
+            Assert.Equal("{\"id\":123,\"code\":\"TEST-CODE\",\"email\":\"test@example.com\"}", await response.Content.ReadAsStringAsync());
         }
 
         [Theory]
@@ -52,7 +67,7 @@ namespace Weather.API.IntegrationTests.Controllers
         [InlineData("test-email-code-key-but-longer")]
         public async Task GetEmailCode_WhenTheApiKeyIsMissingOrWrong_ShouldReturn401WithoutLoading(string? suppliedKey)
         {
-            var mockDynamo = Substitute.For<IDynamoDbClient>();
+            var mockDynamo = Substitute.For<IEmailCodeRepository>();
             var client = CreateClient(mockDynamo, ApiKey);
 
             var response = await client.SendAsync(Request(suppliedKey));
@@ -64,7 +79,7 @@ namespace Weather.API.IntegrationTests.Controllers
         [Fact]
         public async Task GetEmailCode_WhenNoApiKeyIsConfigured_ShouldReturn503WithoutLoading()
         {
-            var mockDynamo = Substitute.For<IDynamoDbClient>();
+            var mockDynamo = Substitute.For<IEmailCodeRepository>();
             var client = CreateClient(mockDynamo, configuredKey: null);
 
             var response = await client.SendAsync(Request("anything"));
@@ -84,7 +99,7 @@ namespace Weather.API.IntegrationTests.Controllers
             return request;
         }
 
-        private HttpClient CreateClient(IDynamoDbClient mockDynamo, string? configuredKey)
+        private HttpClient CreateClient(IEmailCodeRepository mockDynamo, string? configuredKey)
         {
             return _factory.WithWebHostBuilder(builder =>
             {

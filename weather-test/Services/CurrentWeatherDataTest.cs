@@ -4,7 +4,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using NSubstitute;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 using weather_backend.Models;
 using weather_backend.Services;
 using weather_backend.Services.Interfaces;
@@ -41,7 +41,7 @@ namespace weather_test.Services
 
         private static AllSecrets Secrets(string apiKey)
         {
-            return new AllSecrets {OpenWeatherApiKey = apiKey, SMTPUsername = "sender@example.com", SMTPPassword = "unused"};
+            return new AllSecrets { OpenWeatherApiKey = apiKey, SMTPUsername = "sender@example.com", SMTPPassword = "unused" };
         }
 
         private static (CurrentWeatherData sut, RecordingHttpMessageHandler handler, RecordingLogger<CurrentWeatherData> logger)
@@ -62,7 +62,7 @@ namespace weather_test.Services
         {
             var (sut, _, logger) = CreateSut();
 
-            await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = 7839805});
+            await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 });
 
             Assert.NotEmpty(logger.Messages);
             Assert.DoesNotContain(logger.Messages, message => message.Contains(ApiKey, StringComparison.Ordinal));
@@ -80,7 +80,7 @@ namespace weather_test.Services
 
                 var (sut, handler, _) = CreateSut();
 
-                await sut.GetCurrentWeatherDataByCoordinates(new CoordinatesWeatherRequestDto {Latitude = 52.52, Longitude = 13.405});
+                await sut.GetCurrentWeatherDataByCoordinates(new CoordinatesWeatherRequestDto { Latitude = 52.52, Longitude = 13.405 });
 
                 var query = handler.LastRequest.Query;
                 Assert.Contains("lat=52.52", query, StringComparison.Ordinal);
@@ -102,7 +102,7 @@ namespace weather_test.Services
 
                 var (sut, handler, _) = CreateSut();
 
-                await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = 7839805});
+                await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 });
 
                 Assert.Contains("id=7839805", handler.LastRequest.Query, StringComparison.Ordinal);
             }
@@ -117,7 +117,7 @@ namespace weather_test.Services
         {
             var (sut, _, _) = CreateSut();
 
-            var result = await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = 7839805});
+            var result = await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 });
 
             // These bound to nothing while the models carried Newtonsoft attributes but were
             // deserialized with System.Text.Json.
@@ -130,7 +130,7 @@ namespace weather_test.Services
         {
             var (sut, _, _) = CreateSut();
 
-            var result = await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = 7839805});
+            var result = await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 });
 
             Assert.Equal("Melbourne", result.name);
             Assert.Equal(290.78, result.main.temp);
@@ -147,7 +147,7 @@ namespace weather_test.Services
             await cancellation.CancelAsync();
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = 7839805}, cancellation.Token));
+                sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 }, cancellation.Token));
         }
 
         [Fact]
@@ -159,7 +159,7 @@ namespace weather_test.Services
                 new RecordingLogger<CurrentWeatherData>(), secretService);
 
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = 7839805}));
+                sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 }));
         }
 
         [Fact]
@@ -167,7 +167,7 @@ namespace weather_test.Services
         {
             var (sut, handler, _) = CreateSut();
 
-            await sut.GetCurrentWeatherDataByZipCode(new ZipCodeWeatherRequestDto {ZipCode = "90210", CountryCode = "us"});
+            await sut.GetCurrentWeatherDataByZipCode(new ZipCodeWeatherRequestDto { ZipCode = "90210", CountryCode = "us" });
 
             Assert.Contains("zip=90210%2cus", handler.LastRequest.Query, StringComparison.OrdinalIgnoreCase);
         }

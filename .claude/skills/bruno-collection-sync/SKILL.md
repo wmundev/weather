@@ -46,7 +46,7 @@ Also capture, per action:
 - HTTP verb.
 - `[FromQuery]` parameters, their defaults, and whether `[Required]`.
 - `[FromRoute]` parameters.
-- `[FromBody]` DTO shape (find the record/class in `RequestEntities/` or `Dto/`).
+- `[FromBody]` DTO shape (find the record/class in `weather-backend/Contracts/Requests/`).
 - Declared `[ProducesResponseType]` status codes, which tell you which negative
   cases are worth a request of their own.
 

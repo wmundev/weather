@@ -4,42 +4,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Logging;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 using weather_backend.Models;
+using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Services
 {
-    public interface IWeatherCacheService
-    {
-        /// <summary>
-        /// Returns the cached weather data for <paramref name="cacheKey"/>, or runs <paramref name="fetch"/> and caches
-        /// its result for an hour. Concurrent misses for the same key share a single fetch.
-        /// </summary>
-        /// <remarks>Failures are not cached: a fetch that throws leaves the key empty for the next caller.</remarks>
-        ValueTask<WeatherData> GetOrFetchAsync(string cacheKey, Func<CancellationToken, Task<WeatherData>> fetch,
-            CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Generate cache key for coordinates query
-        /// </summary>
-        string GenerateCacheKey(CoordinatesWeatherRequestDto request);
-
-        /// <summary>
-        /// Generate cache key for city name query
-        /// </summary>
-        string GenerateCacheKey(CityNameWeatherRequestDto request);
-
-        /// <summary>
-        /// Generate cache key for city ID query
-        /// </summary>
-        string GenerateCacheKey(CityIdWeatherRequestDto request);
-
-        /// <summary>
-        /// Generate cache key for ZIP code query
-        /// </summary>
-        string GenerateCacheKey(ZipCodeWeatherRequestDto request);
-    }
-
     /// <summary>
     /// Caches OpenWeatherMap responses in process memory for an hour.
     /// The cache is per instance and does not survive a restart; it exists to keep repeated identical

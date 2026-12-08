@@ -5,19 +5,19 @@ using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using NSubstitute;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
-using NSubstitute;
+using Weather.API.IntegrationTests.setup;
 using weather_backend;
-using weather_backend.Dto;
-using Microsoft.AspNetCore.Mvc;
+using weather_backend.Contracts.Requests;
 using weather_backend.Models;
 using weather_backend.Services.Interfaces;
 using weather_domain.Entities;
-using Weather.API.IntegrationTests.setup;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -36,8 +36,8 @@ namespace Weather.API.IntegrationTests.Controllers
             return new WeatherData
             {
                 name = cityName,
-                coord = new Coordinate {Latitude = -37.8136, Longitude = 144.9631},
-                weather = new[] {new weather_backend.Models.Weather {id = 800, main = "Clear", description = "clear sky", icon = "01n"}},
+                coord = new Coordinate { Latitude = -37.8136, Longitude = 144.9631 },
+                weather = new[] { new weather_backend.Models.Weather { id = 800, main = "Clear", description = "clear sky", icon = "01n" } },
                 main = new MainWeather
                 {
                     temp = 15.0,
@@ -48,8 +48,8 @@ namespace Weather.API.IntegrationTests.Controllers
                     humidity = 70
                 },
                 visibility = 10000,
-                wind = new Wind {speed = 5.0, deg = 180},
-                clouds = new Cloud {all = 0},
+                wind = new Wind { speed = 5.0, deg = 180 },
+                clouds = new Cloud { all = 0 },
                 sys = new WeatherSystem
                 {
                     type = 1,

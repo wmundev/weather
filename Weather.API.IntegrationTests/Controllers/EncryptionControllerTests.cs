@@ -3,10 +3,10 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using weather_backend;
-using weather_backend.RequestEntities;
-using weather_domain.ResponseEntities;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
+using weather_backend.Contracts.Requests;
+using weather_backend.Contracts.Responses;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -40,7 +40,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task DecryptMessage_WhenCalledWithAValidMessageAndNonceAndKey_ShouldReturnAValidResponse()
         {
             var response = await _client.PostAsync("/api/encryption/decrypt",
-                new StringContent(JsonSerializer.Serialize(new DecryptMessageRequest {Message = "PrMmDeik6XGZv7ZjkD/vPVrc0xAI84FTvqkx", Nonce = "4GqruFDmklDcC41wRUWmc5r6l/O0bOIm", Key = "4Yb6iA5pem0m416luWx+PhBREUYNWssPNAUSCU3ZvFE="}, Constants.CamelCaseJsonOptions), Encoding.UTF8, "application/json")
+                new StringContent(JsonSerializer.Serialize(new DecryptMessageRequest { Message = "PrMmDeik6XGZv7ZjkD/vPVrc0xAI84FTvqkx", Nonce = "4GqruFDmklDcC41wRUWmc5r6l/O0bOIm", Key = "4Yb6iA5pem0m416luWx+PhBREUYNWssPNAUSCU3ZvFE=" }, Constants.CamelCaseJsonOptions), Encoding.UTF8, "application/json")
             );
 
             response.EnsureSuccessStatusCode();
@@ -68,7 +68,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task DecryptMessage_WhenInputIsInvalid_ShouldReturn400(string message, string nonce, string key)
         {
             var response = await _client.PostAsync("/api/encryption/decrypt",
-                new StringContent(JsonSerializer.Serialize(new DecryptMessageRequest {Message = message, Nonce = nonce, Key = key}, Constants.CamelCaseJsonOptions), Encoding.UTF8, "application/json")
+                new StringContent(JsonSerializer.Serialize(new DecryptMessageRequest { Message = message, Nonce = nonce, Key = key }, Constants.CamelCaseJsonOptions), Encoding.UTF8, "application/json")
             );
 
             // Each of these used to escape as an unhandled exception and answer 500.

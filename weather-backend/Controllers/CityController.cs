@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using weather_backend.Services;
-using weather_domain.DatabaseEntities;
+using weather_backend.Contracts.Responses;
+using weather_backend.Services.Interfaces;
 using weather_domain.Entities;
 
 namespace weather_backend.Controllers
@@ -13,9 +13,9 @@ namespace weather_backend.Controllers
     [Route("city")]
     [ProducesResponseType(typeof(ProblemDetails), 429)]
     [ProducesResponseType(typeof(ProblemDetails), 500)]
-    public class CityController(CityList cityList) : ControllerBase
+    public class CityController(ICityList cityList) : ControllerBase
     {
-        private readonly CityList _cityList = cityList ?? throw new ArgumentNullException(nameof(cityList));
+        private readonly ICityList _cityList = cityList ?? throw new ArgumentNullException(nameof(cityList));
 
         /// <summary>
         /// Retrieves a list of cities in Australia, limited by the specified number of cities.
@@ -32,7 +32,7 @@ namespace weather_backend.Controllers
         public ActionResult<IEnumerable<City>> GetCities([FromQuery(Name = "num")] int numberOfCities = 100)
         {
             if (numberOfCities > 500)
-                return BadRequest(new ProblemDetails {Type = "too large", Detail = "size is too large"});
+                return BadRequest(new ProblemDetails { Type = "too large", Detail = "size is too large" });
 
             var allCitiesInAustralia = _cityList.GetAllCitiesInAustralia().Take(numberOfCities);
             return Ok(allCitiesInAustralia);
@@ -51,12 +51,12 @@ namespace weather_backend.Controllers
         /// </summary>
         /// <param name="name">The name of the city to retrieve information for.</param>
         /// <returns>
-        /// An <see cref="ActionResult"/> containing the <see cref="DynamoDbCity"/> information.
+        /// An <see cref="ActionResult"/> containing the <see cref="CityResponse"/> information.
         /// Returns a <see cref="NotFoundResult"/> if the city is not found.
         /// </returns>
         [HttpGet]
         [Route("{name}")]
-        public async Task<ActionResult<DynamoDbCity>> GetCityInformation(string name)
+        public async Task<ActionResult<CityResponse>> GetCityInformation(string name)
         {
             var city = await _cityList.GetCityInfo(name);
             if (city is null)
@@ -64,7 +64,7 @@ namespace weather_backend.Controllers
                 return NotFound();
             }
 
-            return Ok(city);
+            return Ok(CityResponse.From(city));
         }
     }
 }

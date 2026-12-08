@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using weather_backend.Models;
+using weather_backend.Contracts.Responses;
 using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Controllers
@@ -30,16 +30,16 @@ namespace weather_backend.Controllers
         /// </summary>
         /// <param name="id">The ID of the academic to retrieve information for.</param>
         /// <param name="cancellationToken">The request's abort token.</param>
-        /// <returns>The <see cref="Academic"/> record.</returns>
+        /// <returns>The <see cref="AcademicResponse"/> for that academic.</returns>
         /// <response code="200">Returns the academic.</response>
         /// <response code="404">If no academic has that ID.</response>
         /// <response code="503">If the academic database is not configured.</response>
         [HttpGet]
         [Route("/academic")]
-        [ProducesResponseType(typeof(Academic), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(AcademicResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
-        public async Task<ActionResult<Academic>> GetAcademicById([FromQuery, Required] int id, CancellationToken cancellationToken)
+        public async Task<ActionResult<AcademicResponse>> GetAcademicById([FromQuery, Required] int id, CancellationToken cancellationToken)
         {
             if (_academicService is null)
             {
@@ -57,7 +57,7 @@ namespace weather_backend.Controllers
                 return NotFound();
             }
 
-            return Ok(academic);
+            return Ok(AcademicResponse.From(academic));
         }
     }
 }

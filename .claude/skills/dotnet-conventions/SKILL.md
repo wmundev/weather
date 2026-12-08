@@ -20,6 +20,12 @@ registered in `AddWeatherApi` (`weather-backend/Hosting/WeatherApiServices.cs`).
 `weather-repository` register their own services through their
 `DependencyInjection.cs`.
 
+Controllers reach data through a service, not a repository. Repositories are
+purpose-named, one per store, each with its own interface file:
+`weather-repository/City/` (`ICityRepository`), `EmailCode/`
+(`IEmailCodeRepository`), `Music/` (`IMusicRepository`). `MusicController` is the
+one deliberate exception - a demo of cancelling its own load.
+
 ## Dependency injection
 
 Constructor-inject and null-guard:
@@ -28,7 +34,7 @@ Constructor-inject and null-guard:
 _client = client ?? throw new ArgumentNullException(nameof(client));
 ```
 
-Newer files use primary constructors (`CityController(CityList cityList)`) and
+Newer files use primary constructors (`CityController(ICityList cityList)`) and
 still guard. Either is fine; guard regardless.
 
 The host uses minimal hosting (`Program.cs` + `Hosting/`). Configuration read
@@ -50,9 +56,19 @@ from the query only because `EncryptMessageRequest.Message` carries
 Give parameters real defaults where the API has one (`units = WeatherUnit.Metric`,
 `countryCode = "us"`) instead of special-casing null downstream.
 
-Request DTOs live in `weather-backend/Dto/` or `weather-backend/RequestEntities/`;
-types shared across projects live in `weather-domain/`. Use `record` with
-`required` init-only properties for request bodies.
+Request and response DTOs live in `weather-backend/Contracts/` - `Requests/`
+(namespace `weather_backend.Contracts.Requests`) and `Responses/`
+(`weather_backend.Contracts.Responses`). Types shared across projects live in
+`weather-domain/`. Use `record` with `required` init-only properties for request
+bodies.
+
+Never return a database row from an action. DynamoDB entities
+(`weather-repository/Entities/`) and Dapper rows (`weather-backend/Models/Academic.cs`)
+are mapped to a response record in `Contracts/Responses/` first (each has a
+static `From(...)`), so a column or attribute rename cannot change the wire shape.
+
+Persistence types stay in `weather-repository/`; `weather-domain` has no AWS SDK
+reference and must not gain one.
 
 ## Declaring outcomes
 

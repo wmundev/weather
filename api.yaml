@@ -44,13 +44,13 @@ paths:
           content:
             text/plain:
               schema:
-                $ref: '#/components/schemas/Academic'
+                $ref: '#/components/schemas/AcademicResponse'
             application/json:
               schema:
-                $ref: '#/components/schemas/Academic'
+                $ref: '#/components/schemas/AcademicResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/Academic'
+                $ref: '#/components/schemas/AcademicResponse'
         '404':
           description: Not Found
           content:
@@ -210,13 +210,13 @@ paths:
           content:
             text/plain:
               schema:
-                $ref: '#/components/schemas/EmailCodeEntity'
+                $ref: '#/components/schemas/EmailCodeResponse'
             application/json:
               schema:
-                $ref: '#/components/schemas/EmailCodeEntity'
+                $ref: '#/components/schemas/EmailCodeResponse'
             text/json:
               schema:
-                $ref: '#/components/schemas/EmailCodeEntity'
+                $ref: '#/components/schemas/EmailCodeResponse'
         '401':
           description: Unauthorized
           content:
@@ -1346,22 +1346,22 @@ paths:
                 $ref: '#/components/schemas/ProblemDetails'
 components:
   schemas:
-    Academic:
+    AcademicResponse:
       required:
-        - acnum
-        - deptnum
+        - academicNumber
+        - departmentNumber
       type: object
       properties:
-        acnum:
+        academicNumber:
           type: integer
           format: int32
-        deptnum:
+        departmentNumber:
           type: integer
           format: int32
-        famname:
+        familyName:
           type: string
           nullable: true
-        givename:
+        givenName:
           type: string
           nullable: true
         initials:
@@ -1447,7 +1447,9 @@ components:
           type: string
           nullable: true
       additionalProperties: false
-    EmailCodeEntity:
+    EmailCodeResponse:
+      required:
+        - id
       type: object
       properties:
         id:

@@ -17,7 +17,8 @@ headers {
 docs {
   `GET /api/email/code`
 
-  Loads the `EmailCodeEntity` from DynamoDB. Requires the `X-Api-Key` header.
+  Loads the stored email code from DynamoDB and returns it as an
+  `EmailCodeResponse` (`id`, `code`, `email`). Requires the `X-Api-Key` header.
 
   | Header      | Required | Notes                                         |
   | ----------- | -------- | --------------------------------------------- |

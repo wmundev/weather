@@ -9,9 +9,10 @@ AWS Elastic Beanstalk via `aws-dotnet-deploy`.
 | Path                            | What lives there                                    |
 | ------------------------------- | --------------------------------------------------- |
 | `weather-backend/`              | ASP.NET Core API - controllers, services, hosted services |
+| `weather-backend/Contracts/`    | API request and response DTOs (`Requests/`, `Responses/`) |
 | `weather-application/`          | Application services (`EncryptionService`)          |
-| `weather-repository/`           | Data access (`CityRepository`, `DynamoDbClient`)    |
-| `weather-domain/`               | Entities and contracts shared across projects       |
+| `weather-repository/`           | Data access - city, email-code and music repositories, DynamoDB entities |
+| `weather-domain/`               | Plain domain entities (`City`, `Coordinate`) - no persistence types |
 | `Weather.CLI/`                  | Console app - algorithm scratchpad                  |
 | `weather-test/`                 | API unit tests                                      |
 | `Weather.API.IntegrationTests/` | API integration tests                               |
@@ -22,7 +23,8 @@ AWS Elastic Beanstalk via `aws-dotnet-deploy`.
 | `database/`                     | Local DynamoDB / SQL Server / Postgres containers   |
 
 `weather-backend` → `weather-application` + `weather-repository` →
-`weather-domain`. Domain never depends on the API.
+`weather-domain`. Domain never depends on the API, and holds no AWS SDK or
+database types. Actions return records from `Contracts/Responses/`, never rows.
 
 ## Skills
 
@@ -102,4 +104,6 @@ tooling such as the Bruno CLI.
   deploy). With no key configured it answers `503`.
 - `GET /academic` reads Postgres via `ConnectionStrings:Academic` and answers `503`
   when it is unset (as in production). The local container is
-  `weather-backend/database/docker-compose.yml`.
+  `weather-backend/database/docker-compose.yml`. Dapper maps rows onto
+  `Models/Academic` (column names, `ACNUM` etc.); the response is
+  `AcademicResponse` with camelCase names (`academicNumber`, `familyName`, ...).

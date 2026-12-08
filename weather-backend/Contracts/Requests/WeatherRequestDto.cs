@@ -1,4 +1,4 @@
-namespace weather_backend.Dto
+namespace weather_backend.Contracts.Requests
 {
     public enum WeatherUnit
     {

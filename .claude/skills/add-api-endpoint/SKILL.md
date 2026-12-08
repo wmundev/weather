@@ -23,7 +23,9 @@ Endpoint-specific reminders on top of that:
 - Controllers live in `weather-backend/Controllers/`, inherit `ControllerBase`,
   and carry `[ApiController]`.
 - Return `ActionResult<T>` (or `Task<ActionResult<T>>`) so both the payload and
-  the status code are expressible.
+  the status code are expressible. `T` is a record from
+  `weather-backend/Contracts/Responses/`, never a DynamoDB entity or database row;
+  request types go in `weather-backend/Contracts/Requests/`.
 - The `[ProducesResponseType]` failure codes you declare here are what
   `bruno-collection-sync` uses to decide which negative cases get their own
   request. Declaring them is not optional.

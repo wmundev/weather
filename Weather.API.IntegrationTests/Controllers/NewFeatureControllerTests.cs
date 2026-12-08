@@ -7,9 +7,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using StackExchange.Redis;
-using weather_backend;
-using weather_backend.Dto;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
+using weather_backend.Contracts.Requests;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -33,7 +33,7 @@ namespace Weather.API.IntegrationTests.Controllers
 
             var client = CreateClientWithMockRedis(mockRedis);
 
-            var response = await client.PostAsJsonAsync("/feature/redis", new RedisSaveTestDto {Value = "somevalue"});
+            var response = await client.PostAsJsonAsync("/feature/redis", new RedisSaveTestDto { Value = "somevalue" });
 
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
@@ -77,7 +77,7 @@ namespace Weather.API.IntegrationTests.Controllers
         {
             var client = _factory.CreateClient();
 
-            var response = await client.PostAsJsonAsync("/feature/redis", new RedisSaveTestDto {Value = "somevalue"});
+            var response = await client.PostAsJsonAsync("/feature/redis", new RedisSaveTestDto { Value = "somevalue" });
 
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         }

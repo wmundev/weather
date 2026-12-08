@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
 using Weather.API.IntegrationTests.setup;
 using weather_backend;
+using weather_backend.Contracts.Responses;
 using weather_backend.Models;
 using weather_backend.Services.Interfaces;
 using Xunit;
@@ -48,11 +49,32 @@ namespace Weather.API.IntegrationTests.Controllers
 
             // Assert
             response.EnsureSuccessStatusCode();
-            var content = await response.Content.ReadFromJsonAsync<Academic>();
+            var content = await response.Content.ReadFromJsonAsync<AcademicResponse>();
 
             Assert.NotNull(content);
-            Assert.Equal(expectedAcademic.ACNUM, content.ACNUM);
-            Assert.Equal(expectedAcademic.FAMNAME, content.FAMNAME);
+            Assert.Equal(expectedAcademic.ACNUM, content.AcademicNumber);
+            Assert.Equal(expectedAcademic.DEPTNUM, content.DepartmentNumber);
+            Assert.Equal(expectedAcademic.FAMNAME, content.FamilyName);
+            Assert.Equal(expectedAcademic.GIVENAME, content.GivenName);
+            Assert.Equal(expectedAcademic.INITIALS, content.Initials);
+            Assert.Equal(expectedAcademic.TITLE, content.Title);
+        }
+
+        [Fact]
+        public async Task GetAcademicById_WhenTheAcademicExists_ShouldUseCamelCasePropertyNames()
+        {
+            var mockService = Substitute.For<IAcademicService>();
+            mockService.GetAcademicByIdAsync(100, Arg.Any<CancellationToken>())
+                .Returns(new Academic { ACNUM = 100, DEPTNUM = 10, FAMNAME = "Doe", GIVENAME = "John", INITIALS = "J.D.", TITLE = "Dr." });
+            var client = CreateClientWithMockService(mockService);
+
+            var response = await client.GetAsync("/academic?id=100");
+
+            response.EnsureSuccessStatusCode();
+            // The table's column names (ACNUM, FAMNAME, ...) must not leak onto the wire.
+            Assert.Equal(
+                "{\"academicNumber\":100,\"departmentNumber\":10,\"familyName\":\"Doe\",\"givenName\":\"John\",\"initials\":\"J.D.\",\"title\":\"Dr.\"}",
+                await response.Content.ReadAsStringAsync());
         }
 
         [Fact]

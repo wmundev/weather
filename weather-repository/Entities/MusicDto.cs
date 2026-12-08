@@ -1,6 +1,6 @@
 ﻿using Amazon.DynamoDBv2.DataModel;
 
-namespace weather_domain.DatabaseEntities
+namespace weather_repository.Entities
 {
     [DynamoDBTable("Music")]
     public class MusicDto

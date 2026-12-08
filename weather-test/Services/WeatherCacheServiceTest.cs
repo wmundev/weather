@@ -5,8 +5,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 using weather_backend;
+using weather_backend.Contracts.Requests;
 using weather_backend.Hosting;
-using weather_backend.Dto;
 using weather_backend.Models;
 using weather_backend.Services;
 using weather_domain.Entities;
@@ -36,12 +36,12 @@ namespace weather_test.Services
             return new WeatherData
             {
                 name = name,
-                coord = new Coordinate {Latitude = -37.8136, Longitude = 144.9631},
-                weather = new[] {new weather_backend.Models.Weather {id = 800, main = "Clear", description = "clear sky", icon = "01n"}},
-                main = new MainWeather {temp = 15.5, feels_like = 14.0, temp_min = 10.0, temp_max = 20.0, pressure = 1013, humidity = 70},
-                wind = new Wind {speed = 5.0, deg = 180},
-                clouds = new Cloud {all = 0},
-                sys = new WeatherSystem {type = 1, id = 1234, country = "AU", sunrise = 1613850973, sunset = 1613898712}
+                coord = new Coordinate { Latitude = -37.8136, Longitude = 144.9631 },
+                weather = new[] { new weather_backend.Models.Weather { id = 800, main = "Clear", description = "clear sky", icon = "01n" } },
+                main = new MainWeather { temp = 15.5, feels_like = 14.0, temp_min = 10.0, temp_max = 20.0, pressure = 1013, humidity = 70 },
+                wind = new Wind { speed = 5.0, deg = 180 },
+                clouds = new Cloud { all = 0 },
+                sys = new WeatherSystem { type = 1, id = 1234, country = "AU", sunrise = 1613850973, sunset = 1613898712 }
             };
         }
 
@@ -55,7 +55,7 @@ namespace weather_test.Services
             {
                 CultureInfo.CurrentCulture = new CultureInfo(culture);
 
-                var key = _sut.GenerateCacheKey(new CoordinatesWeatherRequestDto {Latitude = 52.52, Longitude = 13.405});
+                var key = _sut.GenerateCacheKey(new CoordinatesWeatherRequestDto { Latitude = 52.52, Longitude = 13.405 });
 
                 Assert.Equal("coordinates:52.52:13.405:metric:none", key);
             }
@@ -75,7 +75,7 @@ namespace weather_test.Services
             {
                 CultureInfo.CurrentCulture = new CultureInfo(culture);
 
-                var key = _sut.GenerateCacheKey(new CityIdWeatherRequestDto {CityId = 7839805});
+                var key = _sut.GenerateCacheKey(new CityIdWeatherRequestDto { CityId = 7839805 });
 
                 Assert.Equal("cityid:7839805:metric:none", key);
             }
@@ -88,9 +88,9 @@ namespace weather_test.Services
         [Fact]
         public void GenerateCacheKey_DistinguishesUnitsAndLanguage()
         {
-            var metric = _sut.GenerateCacheKey(new CityIdWeatherRequestDto {CityId = 7839805, Units = WeatherUnit.Metric});
-            var imperial = _sut.GenerateCacheKey(new CityIdWeatherRequestDto {CityId = 7839805, Units = WeatherUnit.Imperial});
-            var german = _sut.GenerateCacheKey(new CityIdWeatherRequestDto {CityId = 7839805, Language = "de"});
+            var metric = _sut.GenerateCacheKey(new CityIdWeatherRequestDto { CityId = 7839805, Units = WeatherUnit.Metric });
+            var imperial = _sut.GenerateCacheKey(new CityIdWeatherRequestDto { CityId = 7839805, Units = WeatherUnit.Imperial });
+            var german = _sut.GenerateCacheKey(new CityIdWeatherRequestDto { CityId = 7839805, Language = "de" });
 
             Assert.NotEqual(metric, imperial);
             Assert.NotEqual(metric, german);

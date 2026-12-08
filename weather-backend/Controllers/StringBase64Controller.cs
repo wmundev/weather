@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Text;
 using Microsoft.AspNetCore.Mvc;
+using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Controllers
 {
@@ -10,6 +10,13 @@ namespace weather_backend.Controllers
     [ProducesResponseType(typeof(ProblemDetails), 500)]
     public sealed class StringBase64Controller : ControllerBase
     {
+        private readonly IStringBase64Service _stringBase64Service;
+
+        public StringBase64Controller(IStringBase64Service stringBase64Service)
+        {
+            _stringBase64Service = stringBase64Service ?? throw new ArgumentNullException(nameof(stringBase64Service));
+        }
+
         /// <summary>
         /// Decodes a Base64 encoded string.
         /// </summary>
@@ -25,18 +32,12 @@ namespace weather_backend.Controllers
         [ProducesResponseType(typeof(ProblemDetails), 400)]
         public ActionResult<string> Decode([FromQuery] string stringToDecode)
         {
-            byte[] bytes;
-            try
-            {
-                bytes = Convert.FromBase64String(stringToDecode);
-            }
-            catch (FormatException)
+            if (!_stringBase64Service.TryDecode(stringToDecode, out var decodedString))
             {
                 // Malformed input is the caller's mistake, not a server fault.
-                return BadRequest(new ProblemDetails {Title = "Invalid Base64.", Detail = "stringToDecode is not a valid Base64 string."});
+                return BadRequest(new ProblemDetails { Title = "Invalid Base64.", Detail = "stringToDecode is not a valid Base64 string." });
             }
 
-            string decodedString = Encoding.UTF8.GetString(bytes);
             return Ok(decodedString);
         }
 
@@ -51,8 +52,7 @@ namespace weather_backend.Controllers
         [Route("encodebase64")]
         public ActionResult<string> Encode([FromQuery] string stringToEncode)
         {
-            var bytesString = Encoding.UTF8.GetBytes(stringToEncode);
-            return Ok(Convert.ToBase64String(bytesString));
+            return Ok(_stringBase64Service.Encode(stringToEncode));
         }
     }
 }

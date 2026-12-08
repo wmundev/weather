@@ -3,8 +3,8 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using weather_backend.ActionFilter;
-using weather_repository.DynamoDb;
-using weather_domain.DatabaseEntities;
+using weather_backend.Contracts.Responses;
+using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Controllers
 {
@@ -14,11 +14,11 @@ namespace weather_backend.Controllers
     [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class EmailController : ControllerBase
     {
-        private readonly IDynamoDbClient _client;
+        private readonly IEmailCodeService _emailCodeService;
 
-        public EmailController(IDynamoDbClient client)
+        public EmailController(IEmailCodeService emailCodeService)
         {
-            _client = client ?? throw new ArgumentNullException(nameof(client));
+            _emailCodeService = emailCodeService ?? throw new ArgumentNullException(nameof(emailCodeService));
         }
 
         /// <summary>
@@ -28,19 +28,20 @@ namespace weather_backend.Controllers
         /// Requires the <c>X-Api-Key</c> header: the entity carries a code and an email address, so it must not
         /// be readable by anyone who finds the URL.
         /// </remarks>
-        /// <returns>The <see cref="EmailCodeEntity"/> retrieved from the database.</returns>
+        /// <returns>The <see cref="EmailCodeResponse"/> retrieved from the database.</returns>
         /// <response code="200">Returns the stored email code.</response>
         /// <response code="401">If the X-Api-Key header is missing or wrong.</response>
         /// <response code="503">If no API key is configured for this endpoint.</response>
         [HttpGet]
         [Route("code")]
         [RequireApiKey("EmailCode:ApiKey")]
-        [ProducesResponseType(typeof(EmailCodeEntity), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(EmailCodeResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
-        public async Task<ActionResult<EmailCodeEntity>> GetEmailCode()
+        public async Task<ActionResult<EmailCodeResponse>> GetEmailCode()
         {
-            return await _client.LoadEmailCode();
+            // A missing item stays a null body, as before: MVC answers that with 204.
+            return Ok(await _emailCodeService.GetEmailCodeAsync());
         }
     }
 }

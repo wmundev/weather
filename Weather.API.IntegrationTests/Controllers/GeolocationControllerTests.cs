@@ -4,9 +4,9 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using weather_backend;
-using weather_backend.Services;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
+using weather_backend.Services.Interfaces;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -55,7 +55,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task GetLocation_WhenTheClientIpIsUnavailable_ReturnsBadRequest()
         {
             var mockService = Substitute.For<IGeolocationService>();
-            mockService.GetLocation().Returns((string?) null);
+            mockService.GetLocation().Returns((string?)null);
 
             var client = CreateClientWithMockService(mockService);
 

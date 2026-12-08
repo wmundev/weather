@@ -3,8 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using weather_application.Services.Interfaces;
-using weather_backend.RequestEntities;
-using weather_domain.ResponseEntities;
+using weather_backend.Contracts.Requests;
+using weather_backend.Contracts.Responses;
 
 namespace weather_backend.Controllers
 {
@@ -33,7 +33,7 @@ namespace weather_backend.Controllers
         {
             var message = Encoding.UTF8.GetBytes(request.Message);
             var (encryptedResult, nonce, key) = _encryptionService.Encrypt(message);
-            return new EncryptMessageResponse {EncryptedMessage = Convert.ToBase64String(encryptedResult), Nonce = Convert.ToBase64String(nonce), Key = Convert.ToBase64String(key)};
+            return new EncryptMessageResponse { EncryptedMessage = Convert.ToBase64String(encryptedResult), Nonce = Convert.ToBase64String(nonce), Key = Convert.ToBase64String(key) };
         }
 
         /// <summary>
@@ -65,10 +65,10 @@ namespace weather_backend.Controllers
             // key and nonce - a tampered message or the wrong key, not a server fault.
             catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException or CryptographicException)
             {
-                return BadRequest(new ProblemDetails {Title = "Message could not be decrypted.", Detail = "Check that message, nonce and key are the Base64 values returned by the encrypt endpoint."});
+                return BadRequest(new ProblemDetails { Title = "Message could not be decrypted.", Detail = "Check that message, nonce and key are the Base64 values returned by the encrypt endpoint." });
             }
 
-            return new DecryptMessageResponse {Message = Encoding.UTF8.GetString(decryptedMessage)};
+            return new DecryptMessageResponse { Message = Encoding.UTF8.GetString(decryptedMessage) };
         }
     }
 }

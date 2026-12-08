@@ -1,7 +1,6 @@
 ﻿using Amazon.DynamoDBv2.DataModel;
-using weather_domain.Entities;
 
-namespace weather_domain.DatabaseEntities
+namespace weather_repository.Entities
 {
     [DynamoDBTable("weather")]
     public class DynamoDbCity
@@ -16,6 +15,6 @@ namespace weather_domain.DatabaseEntities
 
         [DynamoDBProperty("country")] public required string Country { get; init; }
 
-        [DynamoDBProperty("coord")] public required Coordinate Coordinate { get; init; }
+        [DynamoDBProperty("coord")] public required DynamoDbCoordinate Coordinate { get; init; }
     }
 }

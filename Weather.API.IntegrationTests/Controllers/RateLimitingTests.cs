@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Weather.API.IntegrationTests.setup;
 using weather_backend;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 using weather_backend.Models;
 using weather_backend.Services.Interfaces;
 using weather_domain.Entities;

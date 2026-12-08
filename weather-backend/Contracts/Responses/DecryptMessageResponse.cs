@@ -1,4 +1,4 @@
-namespace weather_domain.ResponseEntities
+namespace weather_backend.Contracts.Responses
 {
     public sealed class DecryptMessageResponse
     {

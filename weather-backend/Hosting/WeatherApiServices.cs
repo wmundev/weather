@@ -29,7 +29,6 @@ using weather_backend.Services.Interfaces;
 using weather_backend.Services.Scheduler;
 using weather_backend.StartupTask;
 using weather_repository;
-using weather_repository.DynamoDb;
 
 namespace weather_backend.Hosting
 {
@@ -165,8 +164,11 @@ namespace weather_backend.Hosting
             services.AddApplicationServices(configuration);
             // Singleton: EmailService is stateless now that the SmtpClient is created per send, and the
             // singleton Scheduler depends on it.
-            services.AddSingleton<EmailService>();
-            services.AddTransient<CityList>();
+            services.AddSingleton<IEmailService, EmailService>();
+            services.AddTransient<ICityList, CityList>();
+            services.AddSingleton<IEmailCodeService, EmailCodeService>();
+            services.AddSingleton<IPrimeNumberService, PrimeNumberService>();
+            services.AddSingleton<IStringBase64Service, StringBase64Service>();
             // HybridCache keeps its in-process tier in the shared IMemoryCache registered above.
             services.AddHybridCache();
             services.AddSingleton<IWeatherCacheService, WeatherCacheService>();

@@ -2,28 +2,26 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using weather_domain.Extensions;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
-using weather_repository.DynamoDb;
-using weather_domain.DatabaseEntities;
+using weather_backend.Services.Interfaces;
 using weather_domain.Entities;
 using weather_repository.City;
+using weather_repository.Entities;
+using weather_repository.Extensions;
 
 namespace weather_backend.Services
 {
-    public class CityList
+    public class CityList : ICityList
     {
-        private readonly IDynamoDbClient _dynamoDbClient;
         private readonly ILogger<CityList> _logger;
         private readonly IMemoryCache _memoryCache;
         private readonly ICityRepository _cityRepository;
 
 
-        public CityList(ILogger<CityList> logger, IDynamoDbClient dynamoDbClient, IMemoryCache memoryCache, ICityRepository cityRepository)
+        public CityList(ILogger<CityList> logger, IMemoryCache memoryCache, ICityRepository cityRepository)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _dynamoDbClient = dynamoDbClient ?? throw new ArgumentNullException(nameof(dynamoDbClient));
             _memoryCache = memoryCache ?? throw new ArgumentNullException(nameof(memoryCache));
             _cityRepository = cityRepository ?? throw new ArgumentNullException(nameof(cityRepository));
         }
@@ -34,7 +32,7 @@ namespace weather_backend.Services
             var allCities = _cityRepository.GetAllCitiesFromJsonFile();
 
             foreach (var city in allCities)
-                await _dynamoDbClient.SaveRecord(city.ToDynamoDbCity());
+                await _cityRepository.SaveRecord(city.ToDynamoDbCity());
         }
 
         public IEnumerable<City> GetAllCitiesInAustralia()

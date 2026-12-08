@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 using weather_backend.Extensions;
 using weather_backend.Models;
 using weather_backend.Services;
@@ -84,7 +84,7 @@ namespace weather_backend.Controllers
             [FromQuery] string? lang = null,
             CancellationToken cancellationToken = default)
         {
-            var request = new CoordinatesWeatherRequestDto {Latitude = latitude, Longitude = longitude, Units = units, Language = lang};
+            var request = new CoordinatesWeatherRequestDto { Latitude = latitude, Longitude = longitude, Units = units, Language = lang };
 
             return await GetOrFetchAsync(
                 _weatherCacheService.GenerateCacheKey(request),
@@ -165,7 +165,7 @@ namespace weather_backend.Controllers
             [FromQuery] string? lang = null,
             CancellationToken cancellationToken = default)
         {
-            var request = new CityIdWeatherRequestDto {CityId = cityId, Units = units, Language = lang};
+            var request = new CityIdWeatherRequestDto { CityId = cityId, Units = units, Language = lang };
 
             return await GetOrFetchAsync(
                 _weatherCacheService.GenerateCacheKey(request),
@@ -202,7 +202,7 @@ namespace weather_backend.Controllers
             [FromQuery] string? lang = null,
             CancellationToken cancellationToken = default)
         {
-            var request = new ZipCodeWeatherRequestDto {ZipCode = zipCode, CountryCode = countryCode, Units = units, Language = lang};
+            var request = new ZipCodeWeatherRequestDto { ZipCode = zipCode, CountryCode = countryCode, Units = units, Language = lang };
 
             return await GetOrFetchAsync(
                 _weatherCacheService.GenerateCacheKey(request),
@@ -252,7 +252,7 @@ namespace weather_backend.Controllers
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
             {
                 _logger.LogInformation(ex, "Weather provider has no data for {Query}", logContext);
-                return NotFound(new {message = notFoundMessage});
+                return NotFound(new { message = notFoundMessage });
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
             {

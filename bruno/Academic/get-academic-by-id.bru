@@ -21,8 +21,9 @@ docs {
   | ----- | -------- | ------------------------ |
   | `id`  | yes      | Academic `ACNUM`         |
 
-  Returns the `Academic` record, `404` when no record has that ID, or `503` when
-  `ConnectionStrings:Academic` is not configured. The seed data starts at
-  `ACNUM` 100. No status assertion, since the result depends on Postgres being
-  configured and seeded.
+  Returns an `AcademicResponse` (`academicNumber`, `departmentNumber`,
+  `familyName`, `givenName`, `initials`, `title`), `404` when no record has that
+  ID, or `503` when `ConnectionStrings:Academic` is not configured. The seed data
+  starts at `ACNUM` 100. No status assertion, since the result depends on
+  Postgres being configured and seeded.
 }

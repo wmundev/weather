@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
 using Microsoft.Extensions.Logging;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 using weather_backend.Models;
 using weather_backend.Services.Interfaces;
 
@@ -33,7 +33,7 @@ namespace weather_backend.Services
         /// </summary>
         public Task<WeatherData> GetCurrentWeatherDataByCityId(long cityId, CancellationToken cancellationToken = default)
         {
-            return GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto {CityId = cityId, Units = WeatherUnit.Metric}, cancellationToken);
+            return GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = cityId, Units = WeatherUnit.Metric }, cancellationToken);
         }
 
         /// <summary>
@@ -43,7 +43,7 @@ namespace weather_backend.Services
         {
             var cityId = request.CityId.ToString(CultureInfo.InvariantCulture);
 
-            return FetchWeatherData(new() {["id"] = cityId}, request.Units, request.Language, $"cityId={cityId}", cancellationToken);
+            return FetchWeatherData(new() { ["id"] = cityId }, request.Units, request.Language, $"cityId={cityId}", cancellationToken);
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace weather_backend.Services
             var latitude = request.Latitude.ToString(CultureInfo.InvariantCulture);
             var longitude = request.Longitude.ToString(CultureInfo.InvariantCulture);
 
-            return FetchWeatherData(new() {["lat"] = latitude, ["lon"] = longitude}, request.Units, request.Language,
+            return FetchWeatherData(new() { ["lat"] = latitude, ["lon"] = longitude }, request.Units, request.Language,
                 $"lat={latitude},lon={longitude}", cancellationToken);
         }
 
@@ -74,7 +74,7 @@ namespace weather_backend.Services
                 queryValue = $"{request.CityName},{request.CountryCode}";
             }
 
-            return FetchWeatherData(new() {["q"] = queryValue}, request.Units, request.Language, $"q={queryValue}", cancellationToken);
+            return FetchWeatherData(new() { ["q"] = queryValue }, request.Units, request.Language, $"q={queryValue}", cancellationToken);
         }
 
         /// <summary>
@@ -84,7 +84,7 @@ namespace weather_backend.Services
         {
             var zipQuery = $"{request.ZipCode},{request.CountryCode}";
 
-            return FetchWeatherData(new() {["zip"] = zipQuery}, request.Units, request.Language, $"zip={zipQuery}", cancellationToken);
+            return FetchWeatherData(new() { ["zip"] = zipQuery }, request.Units, request.Language, $"zip={zipQuery}", cancellationToken);
         }
 
         /// <summary>

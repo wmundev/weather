@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Amazon.DynamoDBv2.DataModel;
+using Amazon.DynamoDBv2.Model;
 using Microsoft.Extensions.Logging;
-using weather_domain.DatabaseEntities;
+using weather_repository.Entities;
 
 namespace weather_repository.City
 {
@@ -32,6 +33,28 @@ namespace weather_repository.City
         public async Task<DynamoDbCity?> GetCity(string name)
         {
             return await _dynamoDbContext.LoadAsync<DynamoDbCity>(name);
+        }
+
+        public async Task SaveRecord(DynamoDbCity obj)
+        {
+            const int maxAttempts = 3;
+
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+                try
+                {
+                    await _dynamoDbContext.SaveAsync(obj);
+                    return;
+                }
+                catch (ProvisionedThroughputExceededException exception) when (attempt < maxAttempts)
+                {
+                    // Task.Delay, not Thread.Sleep: this runs on a thread-pool thread that other requests need.
+                    var backoff = TimeSpan.FromSeconds(Math.Pow(2, attempt - 1));
+                    _logger.LogWarning(exception, "DynamoDB throughput exceeded saving {CityName}, retrying in {Backoff}", obj.Name, backoff);
+                    await Task.Delay(backoff);
+                }
+
+            // Any other AWS failure, and throttling on the final attempt, propagate to the caller - the
+            // previous version logged and returned, which let callers treat an unsaved record as saved.
         }
 
         private IReadOnlyList<weather_domain.Entities.City> LoadAllCities()

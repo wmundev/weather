@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StackExchange.Redis;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 
 namespace weather_backend.Controllers
 {

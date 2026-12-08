@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using weather_backend.Services;
+using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Controllers
 {
@@ -48,7 +48,7 @@ namespace weather_backend.Controllers
             var location = await _geolocationService.GetLocation();
             if (location is null)
             {
-                return BadRequest(new ProblemDetails {Title = "Unknown client IP address", Detail = "The remote IP address of this request is not available."});
+                return BadRequest(new ProblemDetails { Title = "Unknown client IP address", Detail = "The remote IP address of this request is not available." });
             }
 
             return Ok(location);

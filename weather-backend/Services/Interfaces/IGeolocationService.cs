@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-namespace weather_backend.Services
+namespace weather_backend.Services.Interfaces
 {
     public interface IGeolocationService
     {

@@ -4,11 +4,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using weather_backend;
-using weather_repository.DynamoDb;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
+using weather_repository.Entities;
+using weather_repository.Music;
 using Xunit;
-using weather_domain.DatabaseEntities;
 
 namespace Weather.API.IntegrationTests.Controllers
 {
@@ -25,7 +25,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task GetAsyncCancel_ReturnsBadRequest_WhenTaskIsCanceled()
         {
             // Arrange
-            var mockDynamoDbClient = Substitute.For<IDynamoDbClient>();
+            var mockDynamoDbClient = Substitute.For<IMusicRepository>();
 
             // Mock LoadMusicDto to simulate a task that gets canceled
             mockDynamoDbClient.LoadMusicDto(Arg.Any<CancellationToken>())
@@ -33,7 +33,7 @@ namespace Weather.API.IntegrationTests.Controllers
                 {
                     var token = x.Arg<CancellationToken>();
                     await Task.Delay(5000, token); // Simulate long running task that respects cancellation
-                    return new MusicDto {Artist = "Dream Theater", SongTitle = "Surrounded"};
+                    return new MusicDto { Artist = "Dream Theater", SongTitle = "Surrounded" };
                 });
 
             var client = _factory.WithWebHostBuilder(builder =>

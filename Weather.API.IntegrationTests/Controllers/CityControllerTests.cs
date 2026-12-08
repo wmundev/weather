@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using System.Threading.Tasks;
-using weather_backend;
-using weather_domain.DatabaseEntities;
-using weather_domain.Entities;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
+using weather_backend.Contracts.Responses;
+using weather_domain.Entities;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -21,9 +21,15 @@ namespace Weather.API.IntegrationTests.Controllers
             response.EnsureSuccessStatusCode();
 
             var stringResponse = await response.Content.ReadAsStringAsync();
-            var weatherData = JsonSerializer.Deserialize<DynamoDbCity>(stringResponse, Constants.CamelCaseJsonOptions);
+            var weatherData = JsonSerializer.Deserialize<CityResponse>(stringResponse, Constants.CamelCaseJsonOptions);
 
             Assert.Equal("Melbourne", weatherData?.Name);
+            // The stored "coord" map must still load into the response's coordinate.
+            Assert.NotEqual(0d, weatherData?.Coordinate.Latitude);
+            Assert.NotEqual(0d, weatherData?.Coordinate.Longitude);
+            using var json = JsonDocument.Parse(stringResponse);
+            Assert.True(json.RootElement.GetProperty("coordinate").TryGetProperty("lat", out _));
+            Assert.True(json.RootElement.TryGetProperty("id", out _));
         }
 
         [Fact]
@@ -56,7 +62,7 @@ namespace Weather.API.IntegrationTests.Controllers
             response.EnsureSuccessStatusCode();
 
             var stringResponse = await response.Content.ReadAsStringAsync();
-            var weatherData = JsonSerializer.Deserialize<DynamoDbCity>(stringResponse, Constants.CamelCaseJsonOptions);
+            var weatherData = JsonSerializer.Deserialize<CityResponse>(stringResponse, Constants.CamelCaseJsonOptions);
 
             Assert.Equal("Khallat al Mayyah", weatherData?.Name);
         }

@@ -9,18 +9,18 @@ namespace weather_backend.Services.Scheduler
     public class Scheduler : CronJobService
     {
         private readonly ICurrentWeatherData _currentWeatherData;
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
         private readonly ILogger<Scheduler> _logger;
         private readonly ISecretService _secretService;
 
-        public Scheduler(EmailService emailService, ICurrentWeatherData currentWeatherData, ILogger<Scheduler> logger,
+        public Scheduler(IEmailService emailService, ICurrentWeatherData currentWeatherData, ILogger<Scheduler> logger,
             ISecretService secretService) :
             base(Constants.CRON_EXPRESSION_SCHEDULE_JOB, TimeZoneInfo.Utc, logger)
         {
-            _emailService = emailService;
-            _currentWeatherData = currentWeatherData;
-            _logger = logger;
-            _secretService = secretService;
+            _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+            _currentWeatherData = currentWeatherData ?? throw new ArgumentNullException(nameof(currentWeatherData));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _secretService = secretService ?? throw new ArgumentNullException(nameof(secretService));
         }
 
         public override async Task DoWork(CancellationToken cancellationToken)

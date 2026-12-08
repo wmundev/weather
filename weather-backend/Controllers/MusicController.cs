@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using weather_repository.DynamoDb;
+using weather_repository.Music;
 
 namespace weather_backend.Controllers
 {
@@ -13,10 +13,10 @@ namespace weather_backend.Controllers
     [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class MusicController : ControllerBase
     {
-        private readonly IDynamoDbClient _client;
+        private readonly IMusicRepository _client;
         private readonly ILogger<MusicController> _logger;
 
-        public MusicController(IDynamoDbClient client, ILogger<MusicController> logger)
+        public MusicController(IMusicRepository client, ILogger<MusicController> logger)
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));

@@ -7,11 +7,10 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using weather_backend;
 using weather_backend.Hosting;
-using weather_repository.DynamoDb;
 using weather_backend.Services;
-using weather_domain.DatabaseEntities;
 using weather_domain.Entities;
 using weather_repository.City;
+using weather_repository.Entities;
 using Xunit;
 
 namespace weather_test.Services
@@ -19,7 +18,6 @@ namespace weather_test.Services
     public class CityListTest
     {
         private readonly CityList _cityList;
-        private readonly IDynamoDbClient _dynamoDbClient;
         private readonly ILogger<CityList> _mockLogger;
         private readonly IMemoryCache _mockMemoryCache;
         private readonly ICityRepository _mockCityRepository;
@@ -27,14 +25,13 @@ namespace weather_test.Services
         public CityListTest()
         {
             _mockLogger = Substitute.For<ILogger<CityList>>();
-            _dynamoDbClient = Substitute.For<IDynamoDbClient>();
 
             // A real cache, not a substitute: these tests are about caching behaviour, and a substitute
             // would report a hit or a miss regardless of what was actually stored.
-            _mockMemoryCache = new MemoryCache(new MemoryCacheOptions {SizeLimit = WeatherApiServices.SharedMemoryCacheSizeLimitBytes});
+            _mockMemoryCache = new MemoryCache(new MemoryCacheOptions { SizeLimit = WeatherApiServices.SharedMemoryCacheSizeLimitBytes });
             _mockCityRepository = Substitute.For<ICityRepository>();
 
-            _cityList = new CityList(_mockLogger, _dynamoDbClient, _mockMemoryCache, _mockCityRepository);
+            _cityList = new CityList(_mockLogger, _mockMemoryCache, _mockCityRepository);
         }
 
 
@@ -64,7 +61,7 @@ namespace weather_test.Services
                         Name = "Yunta",
                         State = "",
                         Country = "AU",
-                        Coordinate = new Coordinate {Latitude = -32.583328, Longitude = 139.550003}
+                        Coordinate = new Coordinate { Latitude = -32.583328, Longitude = 139.550003 }
                     });
             Assert.Equal(resultSerialised, expectedSerialised);
         }
@@ -78,7 +75,7 @@ namespace weather_test.Services
                 Name = "Melbourne",
                 State = "",
                 Country = "AU",
-                Coordinate = new Coordinate {Latitude = -37.8136, Longitude = 144.9631}
+                Coordinate = new DynamoDbCoordinate { Latitude = -37.8136, Longitude = 144.9631 }
             };
             _mockCityRepository.GetCity("Melbourne").Returns(melbourne);
 
@@ -93,7 +90,7 @@ namespace weather_test.Services
         [Fact]
         public async Task GetCityInfo_WhenTheCityIsUnknown_DoesNotStoreACacheEntry()
         {
-            _mockCityRepository.GetCity("NotACity").Returns((DynamoDbCity?) null);
+            _mockCityRepository.GetCity("NotACity").Returns((DynamoDbCity?)null);
 
             var result = await _cityList.GetCityInfo("NotACity");
 
@@ -101,6 +98,28 @@ namespace weather_test.Services
             // Unknown names come straight from the route, so caching them would let arbitrary input
             // fill the shared cache.
             Assert.False(_mockMemoryCache.TryGetValue("city:NotACity", out _));
+        }
+
+        [Fact]
+        public async Task PopulateDynamoDbDatabase_WhenTheDatasetHasACity_ShouldSaveItWithItsCoordinates()
+        {
+            _mockCityRepository.GetAllCitiesFromJsonFile().Returns(new List<City>
+            {
+                new()
+                {
+                    Id = 2057192,
+                    Name = "Yunta",
+                    State = "",
+                    Country = "AU",
+                    Coordinate = new Coordinate {Latitude = -32.583328, Longitude = 139.550003}
+                }
+            });
+
+            await _cityList.PopulateDynamoDbDatabase();
+
+            await _mockCityRepository.Received(1).SaveRecord(Arg.Is<DynamoDbCity>(city =>
+                city.Id == "2057192" && city.Name == "Yunta" &&
+                city.Coordinate.Latitude == -32.583328 && city.Coordinate.Longitude == 139.550003));
         }
     }
 }

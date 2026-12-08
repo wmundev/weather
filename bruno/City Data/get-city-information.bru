@@ -21,6 +21,7 @@ assert {
 docs {
   `GET /city/{name}`
 
-  Looks a city up by name in DynamoDB and returns its `DynamoDbCity` record.
+  Looks a city up by name in DynamoDB and returns it as a `CityResponse`
+  (`id`, `name`, `state`, `country`, `coordinate` with `lon`/`lat`).
   Returns `404` when the city is not present in the table.
 }

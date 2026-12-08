@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace weather_backend.RequestEntities
+namespace weather_backend.Contracts.Requests
 {
     public record EncryptMessageRequest
     {

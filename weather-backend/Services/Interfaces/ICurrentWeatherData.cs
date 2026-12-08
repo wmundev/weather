@@ -1,6 +1,6 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
-using weather_backend.Dto;
+using weather_backend.Contracts.Requests;
 using weather_backend.Models;
 
 namespace weather_backend.Services.Interfaces

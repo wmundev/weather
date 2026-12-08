@@ -9,7 +9,7 @@ using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Services
 {
-    public sealed class EmailService
+    public sealed class EmailService : IEmailService
     {
         private readonly IConfiguration _configuration;
         private readonly ILogger<EmailService> _logger;

@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Services
 {

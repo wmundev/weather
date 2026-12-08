@@ -1,4 +1,4 @@
-﻿using weather_domain.DatabaseEntities;
+﻿using weather_repository.Entities;
 
 namespace weather_repository.City
 {
@@ -6,5 +6,6 @@ namespace weather_repository.City
     {
         IEnumerable<weather_domain.Entities.City> GetAllCitiesFromJsonFile();
         Task<DynamoDbCity?> GetCity(string name);
+        Task SaveRecord(DynamoDbCity obj);
     }
 }

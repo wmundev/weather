@@ -70,19 +70,20 @@ jobs:
         with:
           dotnet-version: 10.x
 
-      - name: Setup env
-        env:
-          CONFIG_CAT_SDK_KEY_PROD: ${{ secrets.CONFIG_CAT_SDK_KEY_UAT }}
-        run: bash ci-scripts/setup_env.sh
-
+      # The host reads ConfigCat__Key as ConfigCat:Key, overriding the placeholder in the tracked
+      # appsettings files, so CI no longer rewrites them. CI uses the UAT key; deploy uses the prod one.
       - name: Run integration tests
+        env:
+          ConfigCat__Key: ${{ secrets.CONFIG_CAT_SDK_KEY_UAT }}
         run: dotnet test --configuration Release --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage
         working-directory: ./Weather.API.IntegrationTests
 
-      # Here rather than in the build job: generating the spec boots the real host, which needs the
-      # ConfigCat key that setup_env.sh writes. Catches commits made without the pre-commit hook,
-      # including Dependabot bumps of Swashbuckle.
+      # Here rather than in the build job: generating the spec boots the real host, which needs a
+      # ConfigCat key. Catches commits made without the pre-commit hook, including Dependabot bumps of
+      # Swashbuckle.
       - name: Check api.yaml is current
+        env:
+          ConfigCat__Key: ${{ secrets.CONFIG_CAT_SDK_KEY_UAT }}
         run: |
           sh scripts/generate-openapi-docs.sh
           git diff --exit-code -- api.yaml || { echo "::error file=api.yaml::api.yaml is stale - run scripts/generate-openapi-docs.sh and commit the result."; exit 1; }

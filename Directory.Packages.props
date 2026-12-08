@@ -37,7 +37,6 @@
     <PackageVersion Include="StackExchange.Redis" Version="2.13.17" />
     <!-- Keep the swashbuckle.aspnetcore.cli tool in .config/dotnet-tools.json on the same version. -->
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.9.0" />
-    <PackageVersion Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
   </ItemGroup>
 
   <ItemGroup Label="Tests">

@@ -104,7 +104,11 @@ tooling such as the Bruno CLI.
   (env var `EmailCode__ApiKey`; set from the `EMAIL_CODE_API_KEY` GitHub secret on
   deploy). With no key configured it answers `503`.
 - `GET /academic` reads Postgres via `ConnectionStrings:Academic` and answers `503`
-  when it is unset (as in production). The local container is
-  `weather-backend/database/docker-compose.yml`. Dapper maps rows onto
+  when it is unset (as in production). The local container is defined in
+  `weather-backend/database/docker-compose.yml`, which is gitignored because it
+  holds the database password - it exists only on the author's machine, so a fresh
+  clone has to supply its own (a `postgres` service whose
+  `/docker-entrypoint-initdb.d/` mounts `weather-backend/database/create/`, which
+  is committed). Dapper maps rows onto
   `Models/Academic` (column names, `ACNUM` etc.); the response is
   `AcademicResponse` with camelCase names (`academicNumber`, `familyName`, ...).

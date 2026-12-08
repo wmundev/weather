@@ -19,7 +19,6 @@
     <PackageReference Include="Sodium.Core" />
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
-    <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
   </ItemGroup>
   <ItemGroup>
     <!-- The city dataset must reach the output directory: a <Folder> entry is only an IDE marker and

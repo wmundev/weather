@@ -42,7 +42,9 @@ jobs:
 
       - name: Execute Deployment
         env:
-          CONFIG_CAT_SDK_KEY_PROD: ${{ secrets.CONFIG_CAT_SDK_KEY_PROD }}
+          # setup_env.sh writes this into the published appsettings: the Beanstalk environment does not
+          # set ConfigCat__Key, so the deployed app still reads the key from appsettings.Production.json.
+          CONFIG_CAT_SDK_KEY: ${{ secrets.CONFIG_CAT_SDK_KEY_PROD }}
           # Read by weather-backend.Deployment/AppStack.cs and set on the Beanstalk environment as
           # EmailCode__ApiKey, which gates GET /api/email/code.
           EMAIL_CODE_API_KEY: ${{ secrets.EMAIL_CODE_API_KEY }}

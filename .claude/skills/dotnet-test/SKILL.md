@@ -16,7 +16,7 @@ output, so mirror the CI layout.
 | ------------------------------ | ----------------- | ----------------------- |
 | `weather-test`                 | API unit tests    | no                      |
 | `Weather.CLI.UnitTests`        | CLI unit tests    | no                      |
-| `Weather.API.IntegrationTests` | API integration   | **yes** - AWS + ConfigCat |
+| `Weather.API.IntegrationTests` | API integration   | no - config only, see below |
 
 All three are xunit + NSubstitute on .NET 10, with `coverlet.collector` for
 coverage.
@@ -48,18 +48,31 @@ dotnet test weather-test --filter "FullyQualifiedName~WeatherCacheServiceTest"
 
 ## Integration tests
 
-These spin up the real host through `CustomWebApplicationFactory<Program>`, so
-they need AWS credentials (Parameter Store / DynamoDB, `us-east-1`) and the
-ConfigCat SDK key. CI supplies them via `ci-scripts/setup_env.sh` and repository
-secrets.
+These spin up the real host through `CustomWebApplicationFactory<Program>`, but
+the tests substitute the AWS and ConfigCat clients they exercise, so they pass
+with no AWS credentials and only a placeholder ConfigCat key. The host still has
+to start, which needs:
+
+- a non-empty `ConfigCat:Key` - `AddFeatureFlags` throws on an empty one. The
+  tracked `appsettings.Development.json` / `appsettings.Production.json` carry a
+  `{{REPLACE_ME_CONFIG_CAT_SDK_KEY}}` placeholder, which is enough; a
+  `ConfigCat__Key` environment variable overrides it.
+- an AWS region - `appsettings.Development.json` sets `us-east-1`, and the tests
+  that switch to Production set `AWS:Region` themselves.
 
 ```bash
 dotnet test Weather.API.IntegrationTests --configuration Release
 ```
 
-If they fail with credential or secret-loading errors rather than assertion
-failures, that is a missing local environment, not a regression - say so instead
-of chasing the assertion.
+CI passes the UAT ConfigCat key as `ConfigCat__Key` (from the
+`CONFIG_CAT_SDK_KEY_UAT` secret) and configures AWS credentials, but neither is
+needed for a green run. The `api.yaml` check after them
+(`scripts/generate-openapi-docs.sh`) likewise only needs a non-empty
+`ConfigCat:Key`.
+
+A failure here is a real failure. If one complains about credentials, Parameter
+Store or DynamoDB, a test has reached a real AWS client - fix the test's
+substitution rather than supplying credentials.
 
 ## With coverage
 

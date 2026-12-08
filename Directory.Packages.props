@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Runtime">
-    <PackageVersion Include="ConfigCat.Client" Version="9.5.1" />
+    <PackageVersion Include="ConfigCat.Client" Version="10.0.0" />
     <PackageVersion Include="Cronos" Version="0.13.0" />
     <PackageVersion Include="Dapper" Version="2.1.89" />
     <PackageVersion Include="libphonenumber-csharp" Version="9.0.42" />

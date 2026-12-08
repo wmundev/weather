@@ -83,6 +83,8 @@ paths:
         - name: num
           in: query
           schema:
+            maximum: 500
+            minimum: 1
             type: integer
             format: int32
             default: 100
@@ -116,13 +118,13 @@ paths:
           content:
             text/plain:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/ValidationProblemDetails'
             application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/ValidationProblemDetails'
             text/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/ValidationProblemDetails'
         '200':
           description: OK
           content:
@@ -166,6 +168,30 @@ paths:
                 $ref: '#/components/schemas/ProblemDetails'
         '500':
           description: Internal Server Error
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/CityResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CityResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/CityResponse'
+        '404':
+          description: Not Found
           content:
             text/plain:
               schema:
@@ -276,6 +302,30 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/EncryptMessageResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EncryptMessageResponse'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/EncryptMessageResponse'
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
   /api/encryption/decrypt:
     post:
       tags:
@@ -415,6 +465,18 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+            application/json:
+              schema:
+                type: string
+            text/json:
+              schema:
+                type: string
   /geolocation/location:
     get:
       tags:
@@ -470,6 +532,18 @@ paths:
                 $ref: '#/components/schemas/ProblemDetails'
         '502':
           description: Bad Gateway
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Service Unavailable
           content:
             text/plain:
               schema:
@@ -695,13 +769,13 @@ paths:
           content:
             text/plain:
               schema:
-                type: string
+                $ref: '#/components/schemas/ProblemDetails'
             application/json:
               schema:
-                type: string
+                $ref: '#/components/schemas/ProblemDetails'
             text/json:
               schema:
-                type: string
+                $ref: '#/components/schemas/ProblemDetails'
   /api/prime-number:
     get:
       tags:
@@ -882,6 +956,30 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+            application/json:
+              schema:
+                type: string
+            text/json:
+              schema:
+                type: string
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblemDetails'
   /weather:
     get:
       tags:
@@ -1407,6 +1505,30 @@ components:
         coord:
           $ref: '#/components/schemas/Coordinate'
       additionalProperties: false
+    CityResponse:
+      required:
+        - coordinate
+        - country
+        - id
+        - name
+        - state
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        coordinate:
+          $ref: '#/components/schemas/Coordinate'
+      additionalProperties: false
     Cloud:
       type: object
       properties:
@@ -1471,6 +1593,23 @@ components:
           type: string
           nullable: true
         email:
+          type: string
+          nullable: true
+      additionalProperties: false
+    EncryptMessageResponse:
+      required:
+        - encryptedMessage
+        - key
+        - nonce
+      type: object
+      properties:
+        encryptedMessage:
+          type: string
+          nullable: true
+        nonce:
+          type: string
+          nullable: true
+        key:
           type: string
           nullable: true
       additionalProperties: false
@@ -1571,6 +1710,33 @@ components:
         numberType:
           $ref: '#/components/schemas/PhoneNumberType'
       additionalProperties: false
+    ValidationProblemDetails:
+      type: object
+      properties:
+        type:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        status:
+          type: integer
+          format: int32
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+        instance:
+          type: string
+          nullable: true
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          nullable: true
+      additionalProperties: { }
     Weather:
       required:
         - description

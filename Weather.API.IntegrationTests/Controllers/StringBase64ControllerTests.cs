@@ -1,7 +1,7 @@
 using System.Net;
 using System.Threading.Tasks;
-using weather_backend;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -38,6 +38,17 @@ namespace Weather.API.IntegrationTests.Controllers
 
             response.EnsureSuccessStatusCode();
             Assert.Equal("SGVsbG8gd29ybGQ=", await response.Content.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public async Task EncodeBase64_WhenInputIsMissing_ShouldReturn400()
+        {
+            var client = _factory.CreateClient();
+
+            var response = await client.GetAsync($"{path}/encodebase64");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         }
 
         [Theory]

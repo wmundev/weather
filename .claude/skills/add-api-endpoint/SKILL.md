@@ -28,7 +28,11 @@ Endpoint-specific reminders on top of that:
   request types go in `weather-backend/Contracts/Requests/`.
 - The `[ProducesResponseType]` failure codes you declare here are what
   `bruno-collection-sync` uses to decide which negative cases get their own
-  request. Declaring them is not optional.
+  request. Declaring them is not optional. `429` and `500` are the exception:
+  `StandardErrorResponsesConvention` adds them to every action, so do not
+  declare them on the controller or the action.
+- Failure bodies are `ProblemDetails`; build hand-mapped ones with
+  `ProblemResults` (`weather-backend/Http/`).
 
 ## 2. Tests
 

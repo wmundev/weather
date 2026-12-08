@@ -21,6 +21,6 @@ assert {
 docs {
   `GET /city/all` with `num` above the 500 ceiling.
 
-  Negative case - expects `400 Bad Request` with a `ProblemDetails` body of
-  `{ "type": "too large", "detail": "size is too large" }`.
+  Negative case - expects `400 Bad Request` with a `ValidationProblemDetails`
+  body whose `errors.num` explains the 1-500 range.
 }

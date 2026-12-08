@@ -6,11 +6,9 @@ namespace weather_backend.Controllers
 {
     [Route("api/v1/word")]
     [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public sealed class EnglishWordController : ControllerBase
     {
-        private readonly string[] _listOfConjunctions = {"and", "or", "but", "nor", "so", "for", "yet"};
+        private readonly string[] _listOfConjunctions = { "and", "or", "but", "nor", "so", "for", "yet" };
 
         /// <summary>
         /// Capitalizes the first letter of each word in the input string, except for conjunctions.

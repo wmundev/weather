@@ -4,14 +4,12 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using weather_backend.Contracts.Responses;
+using weather_backend.Http;
 using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class AcademicController : ControllerBase
     {
         private readonly IAcademicService? _academicService;
@@ -43,12 +41,8 @@ namespace weather_backend.Controllers
         {
             if (_academicService is null)
             {
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new ProblemDetails
-                {
-                    Status = StatusCodes.Status503ServiceUnavailable,
-                    Title = "Academic database is not configured.",
-                    Detail = "Set ConnectionStrings:Academic to enable this endpoint."
-                });
+                return ProblemResults.ServiceUnavailable("Academic database is not configured.",
+                    "Set ConnectionStrings:Academic to enable this endpoint.");
             }
 
             var academic = await _academicService.GetAcademicByIdAsync(id, cancellationToken);

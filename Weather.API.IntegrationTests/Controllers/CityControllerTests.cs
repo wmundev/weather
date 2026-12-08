@@ -1,6 +1,8 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using Weather.API.IntegrationTests.setup;
 using weather_backend;
 using weather_backend.Contracts.Responses;
@@ -118,6 +120,38 @@ namespace Weather.API.IntegrationTests.Controllers
             var response = await client.GetAsync($"/city/all?num={limit}");
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(501)]
+        public async Task GetCities_WhenNumIsOutOfRange_ShouldReturnValidationProblemDetails(int num)
+        {
+            var client = factory.CreateClient();
+
+            var response = await client.GetAsync($"/city/all?num={num}");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Constants.CamelCaseJsonOptions);
+            Assert.NotNull(problem);
+            Assert.Equal(400, problem.Status);
+            Assert.True(problem.Errors.ContainsKey("num"));
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(500)]
+        public async Task GetCities_WhenNumIsAtABound_ShouldReturnOk(int num)
+        {
+            var client = factory.CreateClient();
+
+            var response = await client.GetAsync($"/city/all?num={num}");
+
+            response.EnsureSuccessStatusCode();
+            var cities = await response.Content.ReadFromJsonAsync<City[]>(Constants.CamelCaseJsonOptions);
+            Assert.NotNull(cities);
+            Assert.True(cities.Length <= num);
         }
     }
 }

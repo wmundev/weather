@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using weather_backend.Contracts.Responses;
 using weather_backend.Services.Interfaces;
@@ -12,8 +14,6 @@ namespace weather_backend.Controllers
 {
     [ApiController]
     [Route("city")]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class CityController(ICityList cityList) : ControllerBase
     {
         private readonly ICityList _cityList = cityList ?? throw new ArgumentNullException(nameof(cityList));
@@ -21,20 +21,19 @@ namespace weather_backend.Controllers
         /// <summary>
         /// Retrieves a list of cities in Australia, limited by the specified number of cities.
         /// </summary>
-        /// <param name="numberOfCities">The maximum number of cities to return. Defaults to 100. Must not exceed 500.</param>
+        /// <param name="numberOfCities">The maximum number of cities to return. Defaults to 100. Must be between 1 and 500.</param>
         /// <returns>
         /// An <see cref="ActionResult"/> containing an <see cref="IEnumerable{City}"/> of cities in Australia.
-        /// Returns a <see cref="ProblemDetails"/> if the number of cities exceeds 500.
         /// </returns>
+        /// <response code="200">Returns up to <paramref name="numberOfCities"/> Australian cities.</response>
+        /// <response code="400">If <c>num</c> is outside 1-500 or not an integer; the body is a <see cref="ValidationProblemDetails"/>.</response>
         [HttpGet]
         [Route("all")]
-        [ProducesResponseType(400, Type = typeof(ProblemDetails))]
+        [ProducesResponseType(400, Type = typeof(ValidationProblemDetails))]
         [ProducesResponseType(200, Type = typeof(IEnumerable<City>))]
-        public ActionResult<IEnumerable<City>> GetCities([FromQuery(Name = "num")] int numberOfCities = 100)
+        public ActionResult<IEnumerable<City>> GetCities([FromQuery(Name = "num"), Range(1, 500, ErrorMessage = "num must be between 1 and 500.")] int numberOfCities = 100)
         {
-            if (numberOfCities > 500)
-                return BadRequest(new ProblemDetails { Type = "too large", Detail = "size is too large" });
-
+            // [ApiController] rejects an out-of-range num with a 400 ValidationProblemDetails before this runs.
             var allCitiesInAustralia = _cityList.GetAllCitiesInAustralia().Take(numberOfCities);
             return Ok(allCitiesInAustralia);
         }
@@ -56,9 +55,13 @@ namespace weather_backend.Controllers
         /// An <see cref="ActionResult"/> containing the <see cref="CityResponse"/> information.
         /// Returns a <see cref="NotFoundResult"/> if the city is not found.
         /// </returns>
+        /// <response code="200">Returns the stored city.</response>
+        /// <response code="404">If no stored city has exactly that name (the match is case-sensitive).</response>
         [HttpGet]
         [Route("{name}")]
-        public async Task<ActionResult<CityResponse>> GetCityInformation(string name, CancellationToken cancellationToken)
+        [ProducesResponseType(typeof(CityResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<CityResponse>> GetCityInformation([FromRoute] string name, CancellationToken cancellationToken)
         {
             var city = await _cityList.GetCityInfo(name, cancellationToken);
             if (city is null)

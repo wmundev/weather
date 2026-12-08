@@ -10,8 +10,6 @@ namespace weather_backend.Controllers
 {
     [Route("api/encryption")]
     [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class EncryptionController : ControllerBase
     {
         private readonly IEncryptionService _encryptionService;
@@ -24,12 +22,17 @@ namespace weather_backend.Controllers
         /// <summary>
         /// Encrypts a predefined message and returns the encrypted result as a Base64 string.
         /// </summary>
+        /// <param name="request">The plaintext, sent as the <c>message</c> query parameter.</param>
         /// <returns>
         /// A Base64 encoded string representing the encrypted message.
         /// </returns>
+        /// <response code="200">Returns the Base64 ciphertext together with the nonce and key needed to decrypt it.</response>
+        /// <response code="400">If the <c>message</c> query parameter is missing.</response>
         [HttpGet]
         [Route("encrypt")]
-        public EncryptMessageResponse EncryptMessage(EncryptMessageRequest request)
+        [ProducesResponseType(typeof(EncryptMessageResponse), 200)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
+        public EncryptMessageResponse EncryptMessage([FromQuery] EncryptMessageRequest request)
         {
             var message = Encoding.UTF8.GetBytes(request.Message);
             var (encryptedResult, nonce, key) = _encryptionService.Encrypt(message);

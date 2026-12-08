@@ -37,9 +37,9 @@ For each controller, resolve the full path by combining:
   name minus the `Controller` suffix (`LanguageTranslatorController` →
   `LanguageTranslator`), and Bruno must use that exact casing.
 - The method-level `[Route(...)]`. **A leading `/` makes it absolute** and
-  discards the class-level prefix - `WeatherForecastController` uses this for
-  every `/weather/*` route, which is why none of them sit under
-  `/WeatherForecast`.
+  discards the class-level prefix. `WeatherForecastController` (`/weather/*`) and
+  `AcademicController` (`/academic`) have no class-level route and use absolute
+  method routes throughout.
 
 Also capture, per action:
 
@@ -48,7 +48,8 @@ Also capture, per action:
 - `[FromRoute]` parameters.
 - `[FromBody]` DTO shape (find the record/class in `weather-backend/Contracts/Requests/`).
 - Declared `[ProducesResponseType]` status codes, which tell you which negative
-  cases are worth a request of their own.
+  cases are worth a request of their own. `429` and `500` are added to every
+  action by `StandardErrorResponsesConvention` and do not need requests.
 
 Skip anything fully commented out (`KafkaController` currently is) - but leave a
 note in the folder docs if a whole controller is disabled.
@@ -195,7 +196,7 @@ Then confirm the count lines up:
 find bruno -name '*.bru' ! -name 'folder.bru' ! -name 'collection.bru' -not -path '*environments*' | wc -l
 ```
 
-At the time of writing that is **51 requests across 17 folders**, covering all
+At the time of writing that is **54 requests across 17 folders**, covering all
 24 routable endpoints - 23 controller actions plus `/health`. Some endpoints have a
 second request for a negative case.
 

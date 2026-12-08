@@ -2,6 +2,7 @@
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
@@ -166,6 +167,31 @@ namespace Weather.API.IntegrationTests.Controllers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadFromJsonAsync<WeatherData>();
             Assert.Equal("Zip City", content?.Name);
+        }
+
+        [Fact]
+        public async Task GetWeatherByCityName_WhenUpstreamReturns404_ShouldReturnProblemDetails()
+        {
+            var mockWeather = Substitute.For<ICurrentWeatherData>();
+
+            mockWeather.GetCurrentWeatherDataByCityName(Arg.Any<CityNameWeatherRequestDto>(), Arg.Any<CancellationToken>())
+                .Returns(Task.FromException<WeatherData>(new HttpRequestException("upstream 404 text", null, HttpStatusCode.NotFound)));
+
+            var client = CreateClientWithMockService(mockWeather);
+
+            var response = await client.GetAsync("/weather/city?cityName=Atlantis");
+
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            var body = await response.Content.ReadAsStringAsync();
+            var problem = JsonSerializer.Deserialize<ProblemDetails>(body, Constants.CamelCaseJsonOptions);
+            Assert.NotNull(problem);
+            Assert.Equal(404, problem.Status);
+            Assert.Equal("Weather data not found.", problem.Title);
+            Assert.Equal("Weather data not found for city: Atlantis", problem.Detail);
+            // The old anonymous { message } shape is gone, and the exception text never leaks.
+            Assert.False(problem.Extensions.ContainsKey("message"));
+            Assert.DoesNotContain("upstream 404 text", body);
         }
 
         [Fact]

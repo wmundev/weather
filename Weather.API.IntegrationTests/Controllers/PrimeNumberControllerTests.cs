@@ -1,12 +1,13 @@
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using ConfigCat.Client;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
-using weather_backend;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -35,7 +36,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task GetPrimeNumber_IsPrime_ReturnsTrue(string input)
         {
             var mockConfigCat = Substitute.For<IConfigCatClient>();
-            mockConfigCat.GetValueAsync("primenumber", false).Returns(true);
+            mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Any<CancellationToken>()).Returns(true);
 
             var client = CreateClientWithMockConfigCat(mockConfigCat);
 
@@ -60,7 +61,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task GetPrimeNumber_IsNotAPrime_ReturnsFalse(string input)
         {
             var mockConfigCat = Substitute.For<IConfigCatClient>();
-            mockConfigCat.GetValueAsync("primenumber", false).Returns(true);
+            mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Any<CancellationToken>()).Returns(true);
 
             var client = CreateClientWithMockConfigCat(mockConfigCat);
 
@@ -74,7 +75,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task GetPrimeNumber_FeatureDisabled_ReturnsBadRequest()
         {
             var mockConfigCat = Substitute.For<IConfigCatClient>();
-            mockConfigCat.GetValueAsync("primenumber", false).Returns(false);
+            mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Any<CancellationToken>()).Returns(false);
 
             var client = CreateClientWithMockConfigCat(mockConfigCat);
 
@@ -82,6 +83,23 @@ namespace Weather.API.IntegrationTests.Controllers
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Equal("Not enabled", await response.Content.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public async Task GetPrimeNumber_WhenCalled_ShouldPassTheRequestCancellationTokenToConfigCat()
+        {
+            var mockConfigCat = Substitute.For<IConfigCatClient>();
+            CancellationToken receivedToken = default;
+            mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Do<CancellationToken>(token => receivedToken = token))
+                .Returns(true);
+
+            var client = CreateClientWithMockConfigCat(mockConfigCat);
+
+            var response = await client.GetAsync($"{path}?number=7");
+
+            response.EnsureSuccessStatusCode();
+            // The action's token is HttpContext.RequestAborted, which can be cancelled; a default token cannot.
+            Assert.True(receivedToken.CanBeCanceled);
         }
 
         [Fact]

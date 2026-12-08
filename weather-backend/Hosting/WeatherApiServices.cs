@@ -8,6 +8,7 @@ using Amazon.SecurityToken;
 using Amazon.SimpleSystemsManagement;
 using Amazon.Translate;
 using ConfigCat.Client;
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -124,7 +125,9 @@ namespace weather_backend.Hosting
             services.AddForwardedHeadersForLoadBalancer();
             services.AddApiRateLimiting(configuration);
 
-            services.AddControllers();
+            // Every action can answer 429 (rate limiter) and 500 (GlobalExceptionHandler); the convention
+            // declares both once instead of on each controller.
+            services.AddControllers(options => options.Conventions.Add(new StandardErrorResponsesConvention()));
             services.AddHttpContextAccessor();
         }
 

@@ -1,16 +1,14 @@
 ﻿using System.Diagnostics;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StackExchange.Redis;
 using weather_backend.Contracts.Requests;
+using weather_backend.Http;
 
 namespace weather_backend.Controllers
 {
     [ApiController]
     [Route("feature")]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class NewFeatureController : ControllerBase
     {
         private readonly IConnectionMultiplexer? _redis;
@@ -80,13 +78,8 @@ namespace weather_backend.Controllers
 
         private ObjectResult RedisNotConfigured()
         {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable,
-                new ProblemDetails
-                {
-                    Status = StatusCodes.Status503ServiceUnavailable,
-                    Title = "Redis is not configured.",
-                    Detail = "Set Redis:ConnectionString to enable the Redis endpoints."
-                });
+            return ProblemResults.ServiceUnavailable("Redis is not configured.",
+                "Set Redis:ConnectionString to enable the Redis endpoints.");
         }
     }
 }

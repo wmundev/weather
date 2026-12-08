@@ -6,8 +6,6 @@ namespace weather_backend.Controllers
 {
     [Route("api/stringbase64")]
     [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public sealed class StringBase64Controller : ControllerBase
     {
         private readonly IStringBase64Service _stringBase64Service;
@@ -48,8 +46,12 @@ namespace weather_backend.Controllers
         /// <returns>
         /// An <see cref="ActionResult{T}"/> containing the Base64 encoded string.
         /// </returns>
+        /// <response code="200">Returns the Base64 encoding of the UTF-8 bytes of the input.</response>
+        /// <response code="400">If the <c>stringToEncode</c> query parameter is missing.</response>
         [HttpGet]
         [Route("encodebase64")]
+        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), 400)]
         public ActionResult<string> Encode([FromQuery] string stringToEncode)
         {
             return Ok(_stringBase64Service.Encode(stringToEncode));

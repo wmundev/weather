@@ -1,0 +1,22 @@
+meta {
+  name: Encode Base64 - Missing Input (400)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/stringbase64/encodebase64
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  `GET /api/stringbase64/encodebase64` without `stringToEncode`.
+
+  Negative case - the parameter is required, so model validation rejects the
+  request with `400` and a `ValidationProblemDetails` body.
+}

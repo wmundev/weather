@@ -78,7 +78,7 @@ namespace weather_backend.Middleware
             // quote it back; TraceIdentifier covers callers that do not.
             problemDetails.Extensions["traceId"] = Activity.Current?.Id ?? httpContext.TraceIdentifier;
 
-            var correlationId = httpContext.Request.Headers["CorrelationID"].ToString();
+            var correlationId = httpContext.Request.Headers[LogMiddleware.CorrelationIdHeader].ToString();
             if (!string.IsNullOrEmpty(correlationId))
             {
                 problemDetails.Extensions["correlationId"] = correlationId;

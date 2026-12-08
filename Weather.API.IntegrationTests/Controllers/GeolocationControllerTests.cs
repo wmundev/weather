@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
 using Weather.API.IntegrationTests.setup;
 using weather_backend;
 using weather_backend.Services.Interfaces;
@@ -89,6 +91,27 @@ namespace Weather.API.IntegrationTests.Controllers
             Assert.NotNull(problem);
             Assert.Equal(502, problem.Status);
             Assert.DoesNotContain(sensitiveText, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        }
+
+        [Theory]
+        // What the resilience pipeline throws for a slow upstream and for a tripped circuit breaker.
+        [InlineData(typeof(TimeoutRejectedException))]
+        [InlineData(typeof(BrokenCircuitException))]
+        public async Task GetLocation_WhenTheResiliencePipelineGivesUp_ShouldReturnServiceUnavailable(Type failureType)
+        {
+            var failure = (Exception)Activator.CreateInstance(failureType)!;
+            var mockService = Substitute.For<IGeolocationService>();
+            mockService.GetLocation(Arg.Any<CancellationToken>()).Returns(Task.FromException<string?>(failure));
+
+            var client = CreateClientWithMockService(mockService);
+
+            var response = await client.GetAsync($"{path}/location");
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(Constants.CamelCaseJsonOptions);
+            Assert.NotNull(problem);
+            Assert.Equal(503, problem.Status);
+            Assert.Equal("Geolocation provider unavailable.", problem.Title);
         }
 
         [Fact]

@@ -2,10 +2,10 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using weather_backend.Http;
 
 namespace weather_backend.ActionFilter
 {
@@ -38,7 +38,7 @@ namespace weather_backend.ActionFilter
 
             if (string.IsNullOrWhiteSpace(expectedKey))
             {
-                context.Result = Problem(StatusCodes.Status503ServiceUnavailable, "Endpoint not configured.",
+                context.Result = ProblemResults.ServiceUnavailable("Endpoint not configured.",
                     "This endpoint is disabled until its API key is configured.");
                 return;
             }
@@ -46,7 +46,7 @@ namespace weather_backend.ActionFilter
             var suppliedKey = context.HttpContext.Request.Headers[HeaderName].ToString();
             if (!KeysMatch(suppliedKey, expectedKey))
             {
-                context.Result = Problem(StatusCodes.Status401Unauthorized, "Invalid API key.",
+                context.Result = ProblemResults.Create(StatusCodes.Status401Unauthorized, "Invalid API key.",
                     $"Supply a valid key in the {HeaderName} header.");
             }
         }
@@ -60,11 +60,6 @@ namespace weather_backend.ActionFilter
             return CryptographicOperations.FixedTimeEquals(
                 SHA256.HashData(Encoding.UTF8.GetBytes(supplied)),
                 SHA256.HashData(Encoding.UTF8.GetBytes(expected)));
-        }
-
-        private static ObjectResult Problem(int status, string title, string detail)
-        {
-            return new ObjectResult(new ProblemDetails { Status = status, Title = title, Detail = detail }) { StatusCode = status };
         }
     }
 }

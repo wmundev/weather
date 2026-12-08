@@ -25,7 +25,8 @@ docs {
 
   | Param | Required | Default | Notes                              |
   | ----- | -------- | ------- | ---------------------------------- |
-  | `num` | no       | `100`   | Max cities to return, **max 500**  |
+  | `num` | no       | `100`   | Max cities to return, **1 to 500** |
 
-  Passing `num` greater than 500 returns `400` with a `ProblemDetails` body.
+  A `num` outside 1-500 fails `[Range]` validation and returns `400` with a
+  `ValidationProblemDetails` body, before the city list is read.
 }

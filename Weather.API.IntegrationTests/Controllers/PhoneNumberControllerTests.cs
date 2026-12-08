@@ -3,15 +3,16 @@ using System.Net;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
 using PhoneNumbers;
+using Weather.API.IntegrationTests.setup;
 using weather_backend;
 using weather_backend.Models.PhoneService;
 using weather_backend.Services.Interfaces;
-using Weather.API.IntegrationTests.setup;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -52,6 +53,25 @@ namespace Weather.API.IntegrationTests.Controllers
             var response = await client.GetAsync($"{path}/phone?phone={input}");
 
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task ValidatePhoneNumber_WhenNumberCannotBeParsed_ShouldReturnProblemDetails()
+        {
+            var client = _factory.CreateClient();
+
+            var response = await client.GetAsync($"{path}/phone?phone=not-a-number");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+            var body = await response.Content.ReadAsStringAsync();
+            var problem = JsonSerializer.Deserialize<ProblemDetails>(body, Constants.CamelCaseJsonOptions);
+            Assert.NotNull(problem);
+            Assert.Equal(400, problem.Status);
+            Assert.Equal("Invalid phone number.", problem.Title);
+            Assert.Equal("NOT_A_NUMBER", problem.Extensions["errorType"]?.ToString());
+            // The reason travels as the parser's ErrorType name, never as the exception text.
+            Assert.DoesNotContain("did not seem", body);
         }
 
         [Fact]

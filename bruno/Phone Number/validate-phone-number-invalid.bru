@@ -16,9 +16,11 @@ params:query {
 
 assert {
   res.status: eq 400
+  res.body.errorType: eq "NOT_A_NUMBER"
 }
 
 docs {
-  Negative case - an unparseable phone number returns `400` with the parser's
-  error message as the body.
+  Negative case - an unparseable phone number returns `400` with a
+  `ProblemDetails` body (`title` "Invalid phone number.") whose `errorType`
+  extension names the parser's reason, here `NOT_A_NUMBER`.
 }

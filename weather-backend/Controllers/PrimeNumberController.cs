@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using ConfigCat.Client;
 using Microsoft.AspNetCore.Mvc;
@@ -8,8 +9,6 @@ namespace weather_backend.Controllers
 {
     [ApiController]
     [Route("api/prime-number")]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class PrimeNumberController : ControllerBase
     {
         private readonly IConfigCatClient _configCatClient;
@@ -25,6 +24,7 @@ namespace weather_backend.Controllers
         /// Determines if the provided number is a prime number.
         /// </summary>
         /// <param name="number">The number to check for primality.</param>
+        /// <param name="cancellationToken">Cancelled when the caller disconnects; abandons a pending flag fetch.</param>
         /// <returns>
         /// An <see cref="IActionResult"/> containing <c>true</c> if the number is prime, <c>false</c> otherwise.
         /// </returns>
@@ -33,9 +33,9 @@ namespace weather_backend.Controllers
         [HttpGet]
         [ProducesResponseType(typeof(bool), 200)]
         [ProducesResponseType(typeof(string), 400)]
-        public async Task<IActionResult> Get([FromQuery(Name = "number")] int number)
+        public async Task<IActionResult> Get([FromQuery(Name = "number")] int number, CancellationToken cancellationToken)
         {
-            var isMyAwesomeFeatureEnabled = await _configCatClient.GetValueAsync("primenumber", false);
+            var isMyAwesomeFeatureEnabled = await _configCatClient.GetValueAsync("primenumber", false, cancellationToken: cancellationToken);
             if (!isMyAwesomeFeatureEnabled)
             {
                 return BadRequest("Not enabled");

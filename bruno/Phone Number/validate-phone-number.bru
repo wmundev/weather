@@ -25,6 +25,7 @@ docs {
   | ------- | -------- | -------------------------------------------- |
   | `phone` | yes      | Phone number, E.164 format works best        |
 
-  Returns a `ValidatePhoneNumberModel` on success, or `400` with the parser's
-  error message when the number cannot be parsed.
+  Returns a `ValidatePhoneNumberModel` on success, or `400` with a
+  `ProblemDetails` body when the number cannot be parsed - its `errorType`
+  extension carries the parser's reason (`NOT_A_NUMBER`, `TOO_LONG`, ...).
 }

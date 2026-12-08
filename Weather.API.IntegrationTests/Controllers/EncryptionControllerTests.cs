@@ -37,6 +37,15 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
+        public async Task EncryptMessage_WhenMessageIsMissing_ShouldReturn400()
+        {
+            var response = await _client.GetAsync("/api/encryption/encrypt");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        }
+
+        [Fact]
         public async Task DecryptMessage_WhenCalledWithAValidMessageAndNonceAndKey_ShouldReturnAValidResponse()
         {
             var response = await _client.PostAsync("/api/encryption/decrypt",

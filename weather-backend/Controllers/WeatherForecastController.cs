@@ -13,6 +13,7 @@ using Polly.CircuitBreaker;
 using Polly.Timeout;
 using weather_backend.Contracts.Requests;
 using weather_backend.Extensions;
+using weather_backend.Http;
 using weather_backend.Models;
 using weather_backend.Services;
 using weather_backend.Services.Interfaces;
@@ -20,9 +21,6 @@ using weather_backend.Services.Interfaces;
 namespace weather_backend.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
-    [ProducesResponseType(typeof(ProblemDetails), 429)]
-    [ProducesResponseType(typeof(ProblemDetails), 500)]
     public class WeatherForecastController : ControllerBase
     {
         private readonly ICurrentWeatherData _currentWeatherData;
@@ -238,13 +236,8 @@ namespace weather_backend.Controllers
             catch (Exception ex) when (ex is TimeoutRejectedException or BrokenCircuitException)
             {
                 _logger.LogError(ex, "Upstream weather API unavailable for {Query}", logContext);
-                return StatusCode(StatusCodes.Status503ServiceUnavailable,
-                    new ProblemDetails
-                    {
-                        Status = StatusCodes.Status503ServiceUnavailable,
-                        Title = "Weather provider unavailable.",
-                        Detail = "The upstream weather provider did not respond in time. Please retry shortly."
-                    });
+                return ProblemResults.ServiceUnavailable("Weather provider unavailable.",
+                    "The upstream weather provider did not respond in time. Please retry shortly.");
             }
             // Only an upstream 404 means "no such place". Any other failure status - a rejected API key,
             // upstream throttling, a 5xx - or a request that never got a status at all is our outage,
@@ -252,7 +245,12 @@ namespace weather_backend.Controllers
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
             {
                 _logger.LogInformation(ex, "Weather provider has no data for {Query}", logContext);
-                return NotFound(new { message = notFoundMessage });
+                return NotFound(new ProblemDetails
+                {
+                    Status = StatusCodes.Status404NotFound,
+                    Title = "Weather data not found.",
+                    Detail = notFoundMessage
+                });
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.BadRequest)
             {
@@ -267,13 +265,8 @@ namespace weather_backend.Controllers
             catch (HttpRequestException ex)
             {
                 _logger.LogError(ex, "Weather provider request failed with {UpstreamStatus} for {Query}", ex.StatusCode, logContext);
-                return StatusCode(StatusCodes.Status502BadGateway,
-                    new ProblemDetails
-                    {
-                        Status = StatusCodes.Status502BadGateway,
-                        Title = "Weather provider error.",
-                        Detail = "The upstream weather provider returned an error. Please retry shortly."
-                    });
+                return ProblemResults.BadGateway("Weather provider error.",
+                    "The upstream weather provider returned an error. Please retry shortly.");
             }
             // Anything else - a missing API key, an undeserialisable response - is a server fault. It is
             // left to GlobalExceptionHandler, which answers 500 without echoing the exception text: those

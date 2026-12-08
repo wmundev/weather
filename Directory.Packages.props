@@ -34,7 +34,7 @@
     <PackageVersion Include="libphonenumber-csharp" Version="9.0.42" />
     <PackageVersion Include="Npgsql" Version="10.0.3" />
     <PackageVersion Include="Sodium.Core" Version="1.4.1" />
-    <PackageVersion Include="StackExchange.Redis" Version="2.13.17" />
+    <PackageVersion Include="StackExchange.Redis" Version="3.5.0" />
     <!-- Keep the swashbuckle.aspnetcore.cli tool in .config/dotnet-tools.json on the same version. -->
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.9.0" />
   </ItemGroup>

@@ -18,4 +18,9 @@ docs {
   Returns `400` with `ProblemDetails` ("Unknown client IP address") when the
   remote IP cannot be determined - which is the usual outcome when calling over
   loopback, so no status assertion is set on this request.
+
+  Returns `502` with `ProblemDetails` ("Geolocation provider error.") when the
+  upstream lookup (`ip-api.com`, plain HTTP - its free tier has no HTTPS) cannot
+  be reached or answers with a failure status. That depends on a third party,
+  so there is no sibling request for it; the integration tests cover it.
 }

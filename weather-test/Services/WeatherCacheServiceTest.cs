@@ -35,13 +35,13 @@ namespace weather_test.Services
         {
             return new WeatherData
             {
-                name = name,
-                coord = new Coordinate { Latitude = -37.8136, Longitude = 144.9631 },
-                weather = new[] { new weather_backend.Models.Weather { id = 800, main = "Clear", description = "clear sky", icon = "01n" } },
-                main = new MainWeather { temp = 15.5, feels_like = 14.0, temp_min = 10.0, temp_max = 20.0, pressure = 1013, humidity = 70 },
-                wind = new Wind { speed = 5.0, deg = 180 },
-                clouds = new Cloud { all = 0 },
-                sys = new WeatherSystem { type = 1, id = 1234, country = "AU", sunrise = 1613850973, sunset = 1613898712 }
+                Name = name,
+                Coord = new Coordinate { Latitude = -37.8136, Longitude = 144.9631 },
+                Weather = new[] { new weather_backend.Models.Weather { Id = 800, Main = "Clear", Description = "clear sky", Icon = "01n" } },
+                Main = new MainWeather { Temp = 15.5, FeelsLike = 14.0, TempMin = 10.0, TempMax = 20.0, Pressure = 1013, Humidity = 70 },
+                Wind = new Wind { Speed = 5.0, Degrees = 180 },
+                Clouds = new Cloud { All = 0 },
+                Sys = new WeatherSystem { Type = 1, Id = 1234, Country = "AU", Sunrise = 1613850973, Sunset = 1613898712 }
             };
         }
 
@@ -110,8 +110,8 @@ namespace weather_test.Services
             var second = await _sut.GetOrFetchAsync("cityid:7839805:metric:none", Fetch);
 
             Assert.Equal(1, fetches);
-            Assert.Equal("Melbourne", first.name);
-            Assert.Equal(15.5, second.main.temp);
+            Assert.Equal("Melbourne", first.Name);
+            Assert.Equal(15.5, second.Main.Temp);
         }
 
         [Fact]
@@ -135,7 +135,7 @@ namespace weather_test.Services
             var results = await Task.WhenAll(callers);
 
             Assert.Equal(1, fetches);
-            Assert.All(results, result => Assert.Equal("Melbourne", result.name));
+            Assert.All(results, result => Assert.Equal("Melbourne", result.Name));
         }
 
         [Fact]
@@ -168,7 +168,7 @@ namespace weather_test.Services
 
             var london = await _sut.GetOrFetchAsync("cityid:2643743:metric:none", _ => Task.FromResult(CreateWeatherData("London")));
 
-            Assert.Equal("London", london.name);
+            Assert.Equal("London", london.Name);
         }
 
         [Fact]
@@ -179,7 +179,7 @@ namespace weather_test.Services
 
             var result = await _sut.GetOrFetchAsync("cityid:1:metric:none", _ => Task.FromResult(CreateWeatherData("Recovered")));
 
-            Assert.Equal("Recovered", result.name);
+            Assert.Equal("Recovered", result.Name);
         }
     }
 }

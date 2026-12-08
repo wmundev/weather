@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using NSubstitute;
 using weather_backend.Services;
@@ -36,6 +37,19 @@ namespace weather_test.Services
             var result = await sut.GetEmailCodeAsync();
 
             Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetEmailCodeAsync_WhenGivenACancellationToken_ShouldPassItToTheRepository()
+        {
+            using var cancellation = new CancellationTokenSource();
+            _repository.LoadEmailCode(cancellation.Token).Returns(new EmailCodeEntity { Id = 123, Code = "TEST-CODE", Email = "test@example.com" });
+            var sut = new EmailCodeService(_repository);
+
+            var result = await sut.GetEmailCodeAsync(cancellation.Token);
+
+            Assert.NotNull(result);
+            await _repository.Received(1).LoadEmailCode(cancellation.Token);
         }
 
         [Fact]

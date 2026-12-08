@@ -71,9 +71,10 @@ namespace weather_backend.Services
             }
         }
 
-        public virtual Task DoWork(CancellationToken cancellationToken)
-        {
-            return Task.CompletedTask;
-        }
+        /// <summary>
+        /// The job itself, run once per cron occurrence. Exceptions other than cancellation are logged and the
+        /// job waits for its next occurrence.
+        /// </summary>
+        protected abstract Task DoWork(CancellationToken cancellationToken);
     }
 }

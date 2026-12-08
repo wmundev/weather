@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +29,7 @@ namespace weather_backend.Controllers
         /// Requires the <c>X-Api-Key</c> header: the entity carries a code and an email address, so it must not
         /// be readable by anyone who finds the URL.
         /// </remarks>
+        /// <param name="cancellationToken">Cancelled when the caller disconnects.</param>
         /// <returns>The <see cref="EmailCodeResponse"/> retrieved from the database.</returns>
         /// <response code="200">Returns the stored email code.</response>
         /// <response code="401">If the X-Api-Key header is missing or wrong.</response>
@@ -38,10 +40,10 @@ namespace weather_backend.Controllers
         [ProducesResponseType(typeof(EmailCodeResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
-        public async Task<ActionResult<EmailCodeResponse>> GetEmailCode()
+        public async Task<ActionResult<EmailCodeResponse>> GetEmailCode(CancellationToken cancellationToken)
         {
             // A missing item stays a null body, as before: MVC answers that with 204.
-            return Ok(await _emailCodeService.GetEmailCodeAsync());
+            return Ok(await _emailCodeService.GetEmailCodeAsync(cancellationToken));
         }
     }
 }

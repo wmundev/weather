@@ -25,16 +25,25 @@ namespace weather_backend.Services
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
+        /// <summary>
+        /// How long a secret is served from memory before Parameter Store is asked again. Absolute rather than
+        /// sliding: a sliding window is renewed by every read, so on a busy instance a rotated secret was never
+        /// picked up until the process restarted.
+        /// </summary>
+        public static readonly TimeSpan CacheDuration = TimeSpan.FromHours(1);
+
         public async Task<AllSecrets> GetSecrets()
         {
             // The parsed document is cached, not just the raw string: every weather request reads the API
-            // key, and deserialising the JSON on each of them was wasted work.
+            // key, and deserialising the JSON on each of them was wasted work. Only the parsed document is
+            // cached - the raw string is fetched uncached here, so the secret is not held twice.
             if (_memoryCache.Cache.TryGetValue(SecretsCacheKey, out AllSecrets? cachedSecrets) && cachedSecrets is not null)
             {
                 return cachedSecrets;
             }
 
-            var document = await FetchSecret(Constants.SECRETS_KEY);
+            _logger.LogDebug("Secrets document not cached, fetching from Parameter Store");
+            var document = await FetchSecretValue(Constants.SECRETS_KEY);
 
             AllSecrets? secrets;
             try
@@ -69,26 +78,40 @@ namespace weather_backend.Services
             }
 
             _logger.LogDebug("Secret {SecretKey} not cached, fetching from Parameter Store", secretKey);
-            var parameterStoreValue = await FetchSecretFromParameterStore(secretKey);
-            var fetchedValue = parameterStoreValue?.Parameter?.Value;
-
-            // An empty parameter is a deployment problem. Caching it would repeat the failure for a
-            // full day and surface it far away from the cause, so fail fast instead.
-            if (string.IsNullOrEmpty(fetchedValue))
-            {
-                throw new InvalidOperationException($"SSM parameter '{secretKey}' has no value.");
-            }
+            var fetchedValue = await FetchSecretValue(secretKey);
 
             _memoryCache.Cache.Set(cacheKey, fetchedValue, CacheEntryOptions());
 
             return fetchedValue;
         }
 
-        private static MemoryCacheEntryOptions CacheEntryOptions()
+        /// <remarks>
+        /// <see cref="SecretMemoryCache"/> is a private cache whose size limit counts entries, not bytes, so each
+        /// entry declares a size of 1. It is not the shared, byte-sized IMemoryCache.
+        /// </remarks>
+        internal static MemoryCacheEntryOptions CacheEntryOptions()
         {
             return new MemoryCacheEntryOptions()
-                .SetSlidingExpiration(TimeSpan.FromHours(24))
+                .SetAbsoluteExpiration(CacheDuration)
                 .SetSize(1);
+        }
+
+        /// <summary>
+        /// Reads a parameter from Parameter Store without touching the cache.
+        /// </summary>
+        private async Task<string> FetchSecretValue(string secretKey)
+        {
+            var parameterStoreValue = await FetchSecretFromParameterStore(secretKey);
+            var fetchedValue = parameterStoreValue?.Parameter?.Value;
+
+            // An empty parameter is a deployment problem. Caching it would repeat the failure until the
+            // entry expired and surface it far away from the cause, so fail fast instead.
+            if (string.IsNullOrEmpty(fetchedValue))
+            {
+                throw new InvalidOperationException($"SSM parameter '{secretKey}' has no value.");
+            }
+
+            return fetchedValue;
         }
 
         private static InvalidOperationException InvalidSecretsDocument(Exception? innerException)
@@ -99,7 +122,7 @@ namespace weather_backend.Services
 
         private async Task<GetParameterResponse> FetchSecretFromParameterStore(string secretKey)
         {
-            var getParameterRequest = new GetParameterRequest {Name = secretKey, WithDecryption = true};
+            var getParameterRequest = new GetParameterRequest { Name = secretKey, WithDecryption = true };
             var secret = await _ssmClient.GetParameterAsync(getParameterRequest);
             return secret;
         }

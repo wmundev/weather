@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -98,6 +99,37 @@ namespace weather_test.Services
             // Unknown names come straight from the route, so caching them would let arbitrary input
             // fill the shared cache.
             Assert.False(_mockMemoryCache.TryGetValue("city:NotACity", out _));
+        }
+
+        [Fact]
+        public async Task GetCityInfo_WhenGivenACancellationToken_ShouldPassItToTheRepository()
+        {
+            using var cancellation = new CancellationTokenSource();
+
+            await _cityList.GetCityInfo("Melbourne", cancellation.Token);
+
+            await _mockCityRepository.Received(1).GetCity("Melbourne", cancellation.Token);
+        }
+
+        [Fact]
+        public async Task PopulateDynamoDbDatabase_WhenGivenACancellationToken_ShouldPassItToEverySave()
+        {
+            _mockCityRepository.GetAllCitiesFromJsonFile().Returns(new List<City>
+            {
+                new()
+                {
+                    Id = 2057192,
+                    Name = "Yunta",
+                    State = "",
+                    Country = "AU",
+                    Coordinate = new Coordinate {Latitude = -32.583328, Longitude = 139.550003}
+                }
+            });
+            using var cancellation = new CancellationTokenSource();
+
+            await _cityList.PopulateDynamoDbDatabase(cancellation.Token);
+
+            await _mockCityRepository.Received(1).SaveRecord(Arg.Any<DynamoDbCity>(), cancellation.Token);
         }
 
         [Fact]

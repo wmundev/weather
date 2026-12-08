@@ -122,7 +122,7 @@ namespace weather_test.Services
             // These bound to nothing while the models carried Newtonsoft attributes but were
             // deserialized with System.Text.Json.
             Assert.Equal("stations", result.BaseInfo);
-            Assert.Equal(1.25, result.rain?.OneHour);
+            Assert.Equal(1.25, result.Rain?.OneHour);
         }
 
         [Fact]
@@ -132,11 +132,11 @@ namespace weather_test.Services
 
             var result = await sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 });
 
-            Assert.Equal("Melbourne", result.name);
-            Assert.Equal(290.78, result.main.temp);
-            Assert.Equal(77, result.main.humidity);
-            Assert.Equal("AU", result.sys.country);
-            Assert.Equal(-37.8131, result.coord.Latitude);
+            Assert.Equal("Melbourne", result.Name);
+            Assert.Equal(290.78, result.Main.Temp);
+            Assert.Equal(77, result.Main.Humidity);
+            Assert.Equal("AU", result.Sys.Country);
+            Assert.Equal(-37.8131, result.Coord.Latitude);
         }
 
         [Fact]

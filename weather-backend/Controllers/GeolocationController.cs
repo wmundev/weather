@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using weather_backend.Services.Interfaces;
 
 namespace weather_backend.Controllers
@@ -12,40 +16,63 @@ namespace weather_backend.Controllers
     public class GeolocationController : ControllerBase
     {
         private readonly IGeolocationService _geolocationService;
+        private readonly ILogger<GeolocationController> _logger;
 
-        public GeolocationController(IGeolocationService geolocationService)
+        public GeolocationController(IGeolocationService geolocationService, ILogger<GeolocationController> logger)
         {
             _geolocationService = geolocationService ?? throw new ArgumentNullException(nameof(geolocationService));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         /// <summary>
         /// Retrieves the IP address of the client.
         /// </summary>
         /// <returns>
-        /// A <see cref="Task{ActionResult{String}}"/> representing the asynchronous operation,
-        /// containing the client's IP address as a string.
+        /// An <see cref="ActionResult{String}"/> containing the client's IP address as a string.
         /// </returns>
         [HttpGet]
         [Route("ipaddress")]
-        public async Task<ActionResult<string>> GetIpAddress()
+        public ActionResult<string> GetIpAddress()
         {
-            return await _geolocationService.GetIpAddress();
+            return _geolocationService.GetIpAddress();
         }
 
         /// <summary>
         /// Retrieves the geolocation information of the client.
         /// </summary>
+        /// <param name="cancellationToken">Cancelled when the caller disconnects.</param>
         /// <returns>
         /// A <see cref="Task{ActionResult{String}}"/> representing the asynchronous operation,
         /// containing the client's geolocation information as a string.
         /// </returns>
+        /// <response code="200">Returns the caller's location as reported by the lookup service.</response>
+        /// <response code="400">If the caller's IP address is not available.</response>
+        /// <response code="502">If the upstream geolocation service could not be reached or returned an error.</response>
         [HttpGet]
         [Route("location")]
         [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(400)]
-        public async Task<ActionResult<string>> GetLocation()
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status502BadGateway)]
+        public async Task<ActionResult<string>> GetLocation(CancellationToken cancellationToken)
         {
-            var location = await _geolocationService.GetLocation();
+            string? location;
+            try
+            {
+                location = await _geolocationService.GetLocation(cancellationToken);
+            }
+            catch (HttpRequestException ex)
+            {
+                // Logged, never returned: the exception text carries the request URL, which holds the caller's IP.
+                _logger.LogError(ex, "Geolocation lookup failed with {UpstreamStatus}", ex.StatusCode);
+                return StatusCode(StatusCodes.Status502BadGateway,
+                    new ProblemDetails
+                    {
+                        Status = StatusCodes.Status502BadGateway,
+                        Title = "Geolocation provider error.",
+                        Detail = "The upstream geolocation service could not be reached or returned an error. Please retry shortly."
+                    });
+            }
+
             if (location is null)
             {
                 return BadRequest(new ProblemDetails { Title = "Unknown client IP address", Detail = "The remote IP address of this request is not available." });

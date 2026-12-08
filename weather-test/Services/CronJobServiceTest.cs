@@ -24,7 +24,7 @@ namespace weather_test.Services
 
             public int WorkCount { get; private set; }
 
-            public override Task DoWork(CancellationToken cancellationToken)
+            protected override Task DoWork(CancellationToken cancellationToken)
             {
                 WorkCount++;
                 return Task.CompletedTask;

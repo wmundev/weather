@@ -4,10 +4,10 @@ namespace weather_backend.Models
 {
     public class WeatherSystem
     {
-        [JsonPropertyName("type")] public int type { get; set; }
-        [JsonPropertyName("id")] public int id { get; set; }
-        [JsonPropertyName("country")] public required string country { get; set; }
-        [JsonPropertyName("sunrise")] public required int sunrise { get; set; }
-        [JsonPropertyName("sunset")] public required int sunset { get; set; }
+        [JsonPropertyName("type")] public int Type { get; set; }
+        [JsonPropertyName("id")] public int Id { get; set; }
+        [JsonPropertyName("country")] public required string Country { get; set; }
+        [JsonPropertyName("sunrise")] public required long Sunrise { get; set; }
+        [JsonPropertyName("sunset")] public required long Sunset { get; set; }
     }
 }

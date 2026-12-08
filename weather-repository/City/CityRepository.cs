@@ -30,19 +30,19 @@ namespace weather_repository.City
             return _allCities.Value;
         }
 
-        public async Task<DynamoDbCity?> GetCity(string name)
+        public async Task<DynamoDbCity?> GetCity(string name, CancellationToken cancellationToken = default)
         {
-            return await _dynamoDbContext.LoadAsync<DynamoDbCity>(name);
+            return await _dynamoDbContext.LoadAsync<DynamoDbCity>(name, cancellationToken);
         }
 
-        public async Task SaveRecord(DynamoDbCity obj)
+        public async Task SaveRecord(DynamoDbCity obj, CancellationToken cancellationToken = default)
         {
             const int maxAttempts = 3;
 
             for (var attempt = 1; attempt <= maxAttempts; attempt++)
                 try
                 {
-                    await _dynamoDbContext.SaveAsync(obj);
+                    await _dynamoDbContext.SaveAsync(obj, cancellationToken);
                     return;
                 }
                 catch (ProvisionedThroughputExceededException exception) when (attempt < maxAttempts)
@@ -50,7 +50,7 @@ namespace weather_repository.City
                     // Task.Delay, not Thread.Sleep: this runs on a thread-pool thread that other requests need.
                     var backoff = TimeSpan.FromSeconds(Math.Pow(2, attempt - 1));
                     _logger.LogWarning(exception, "DynamoDB throughput exceeded saving {CityName}, retrying in {Backoff}", obj.Name, backoff);
-                    await Task.Delay(backoff);
+                    await Task.Delay(backoff, cancellationToken);
                 }
 
             // Any other AWS failure, and throttling on the final attempt, propagate to the caller - the

@@ -23,16 +23,16 @@ namespace weather_backend.Services.Scheduler
             _secretService = secretService ?? throw new ArgumentNullException(nameof(secretService));
         }
 
-        public override async Task DoWork(CancellationToken cancellationToken)
+        protected override async Task DoWork(CancellationToken cancellationToken)
         {
             _logger.LogInformation("Executing schedule");
             var weatherData = await _currentWeatherData.GetCurrentWeatherDataByCityId(Constants.DEFAULT_CITY_ID, cancellationToken);
             // The digest goes to the sending account itself.
             var receiverEmail = (await _secretService.GetSecrets()).SMTPUsername;
 
-            await _emailService.SendEmail($"{weatherData.name} Current Weather",
-                $"Current Temperature: {weatherData.main.temp}, Humidity: {weatherData.main.humidity}",
-                receiverEmail);
+            await _emailService.SendEmail($"{weatherData.Name} Current Weather",
+                $"Current Temperature: {weatherData.Main.Temp}, Humidity: {weatherData.Main.Humidity}",
+                receiverEmail, cancellationToken);
         }
     }
 }

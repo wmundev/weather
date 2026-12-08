@@ -3,9 +3,9 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
+using Weather.API.IntegrationTests.setup;
 using weather_backend;
 using weather_backend.Services.Interfaces;
-using Weather.API.IntegrationTests.setup;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -29,6 +29,8 @@ namespace Weather.API.IntegrationTests.Controllers
             var response = await client.PostAsync("/api/LanguageTranslator/generate", null);
 
             response.EnsureSuccessStatusCode();
+            // A deliberate no-op: generating the files spends AWS Translate credits.
+            await mockService.DidNotReceiveWithAnyArgs().GenerateLanguageFileAsync(default);
         }
 
         private HttpClient CreateClientWithMockService(ILanguageTranslatorService? mockService = null)

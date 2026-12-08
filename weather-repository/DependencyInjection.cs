@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using weather_repository.City;
 using weather_repository.EmailCode;
@@ -8,7 +7,7 @@ namespace weather_repository
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
         {
             services.AddSingleton<ICityRepository, CityRepository>();
             services.AddSingleton<IEmailCodeRepository, EmailCodeRepository>();

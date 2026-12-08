@@ -35,33 +35,33 @@ namespace Weather.API.IntegrationTests.Controllers
         {
             return new WeatherData
             {
-                name = cityName,
-                coord = new Coordinate { Latitude = -37.8136, Longitude = 144.9631 },
-                weather = new[] { new weather_backend.Models.Weather { id = 800, main = "Clear", description = "clear sky", icon = "01n" } },
-                main = new MainWeather
+                Name = cityName,
+                Coord = new Coordinate { Latitude = -37.8136, Longitude = 144.9631 },
+                Weather = new[] { new weather_backend.Models.Weather { Id = 800, Main = "Clear", Description = "clear sky", Icon = "01n" } },
+                Main = new MainWeather
                 {
-                    temp = 15.0,
-                    feels_like = 14.0,
-                    temp_min = 10.0,
-                    temp_max = 20.0,
-                    pressure = 1013,
-                    humidity = 70
+                    Temp = 15.0,
+                    FeelsLike = 14.0,
+                    TempMin = 10.0,
+                    TempMax = 20.0,
+                    Pressure = 1013,
+                    Humidity = 70
                 },
-                visibility = 10000,
-                wind = new Wind { speed = 5.0, deg = 180 },
-                clouds = new Cloud { all = 0 },
-                sys = new WeatherSystem
+                Visibility = 10000,
+                Wind = new Wind { Speed = 5.0, Degrees = 180 },
+                Clouds = new Cloud { All = 0 },
+                Sys = new WeatherSystem
                 {
-                    type = 1,
-                    id = 1234,
-                    country = "AU",
-                    sunrise = 1613850973,
-                    sunset = 1613898712
+                    Type = 1,
+                    Id = 1234,
+                    Country = "AU",
+                    Sunrise = 1613850973,
+                    Sunset = 1613898712
                 },
-                dt = 1613905075,
-                timezone = 39600,
-                id = 7839805,
-                cod = 200
+                Dt = 1613905075,
+                Timezone = 39600,
+                Id = 7839805,
+                Cod = 200
             };
         }
 
@@ -78,7 +78,7 @@ namespace Weather.API.IntegrationTests.Controllers
 
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadFromJsonAsync<WeatherData>();
-            Assert.Equal("Melbourne", content?.name);
+            Assert.Equal("Melbourne", content?.Name);
             await mockWeather.Received(1).GetCurrentWeatherDataByCityId(weather_backend.Constants.DEFAULT_CITY_ID, Arg.Any<CancellationToken>());
         }
 
@@ -97,7 +97,7 @@ namespace Weather.API.IntegrationTests.Controllers
 
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadFromJsonAsync<WeatherData>();
-            Assert.Equal("Coordinates City", content?.name);
+            Assert.Equal("Coordinates City", content?.Name);
         }
 
         [Fact]
@@ -115,7 +115,7 @@ namespace Weather.API.IntegrationTests.Controllers
 
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadFromJsonAsync<WeatherData>();
-            Assert.Equal("London", content?.name);
+            Assert.Equal("London", content?.Name);
         }
 
         [Fact]
@@ -133,7 +133,7 @@ namespace Weather.API.IntegrationTests.Controllers
 
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadFromJsonAsync<WeatherData>();
-            Assert.Equal("CityById", content?.name);
+            Assert.Equal("CityById", content?.Name);
         }
 
         [Theory]
@@ -165,7 +165,7 @@ namespace Weather.API.IntegrationTests.Controllers
 
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadFromJsonAsync<WeatherData>();
-            Assert.Equal("Zip City", content?.name);
+            Assert.Equal("Zip City", content?.Name);
         }
 
         [Fact]

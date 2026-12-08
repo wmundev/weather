@@ -71,13 +71,47 @@ namespace weather_backend.Hosting
             options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(15);
         }
 
+        /// <summary>
+        /// Address of the DynamoDB container in database/, used when <c>DynamoDb:LocalMode</c> is on and
+        /// <c>DynamoDb:LocalServiceUrl</c> is not set.
+        /// </summary>
+        public const string DefaultDynamoDbLocalServiceUrl = "http://localhost:8000";
+
+        /// <summary>
+        /// Background work items that may wait before writers block, when <c>BackgroundTaskQueue:Capacity</c> is not set.
+        /// </summary>
+        public const int DefaultBackgroundTaskQueueCapacity = 100;
+
         public static IServiceCollection AddWeatherApi(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddSharedMemoryCache();
+            services.AddHttpPipeline(configuration);
+            services.AddUpstreamHttpClients();
+            services.AddFeatureFlags(configuration);
+            services.AddAwsClients(configuration);
+            services.AddOptionalStores(configuration);
+            services.AddApplicationLayers();
+            services.AddWeatherCaching();
+            services.AddSecrets();
+            services.AddBackgroundWork();
+            services.AddApiDocumentation();
+
+            services.AddStartupTask<WarmupServicesStartupTask>();
+
+            return services;
+        }
+
+        private static void AddSharedMemoryCache(this IServiceCollection services)
         {
             // A size limit is required to stop route-supplied cache keys (CityList, the weather queries)
             // growing the cache without bound; every entry written to this cache must therefore call SetSize.
             // Sizes are approximate bytes: HybridCache, which keeps the weather responses here, sizes each
             // entry by its serialized payload, so an entry-count limit would hold only a handful of them.
             services.AddMemoryCache(options => options.SizeLimit = SharedMemoryCacheSizeLimitBytes);
+        }
+
+        private static void AddHttpPipeline(this IServiceCollection services, IConfiguration configuration)
+        {
             services.AddHealthChecks();
 
             // RFC 7807 responses for anything that reaches the top of the pipeline unhandled, plus the
@@ -90,9 +124,12 @@ namespace weather_backend.Hosting
             services.AddForwardedHeadersForLoadBalancer();
             services.AddApiRateLimiting(configuration);
 
-            services.AddAWSService<IAmazonSecurityTokenService>();
-
             services.AddControllers();
+            services.AddHttpContextAccessor();
+        }
+
+        private static void AddUpstreamHttpClients(this IServiceCollection services)
+        {
             services.AddHttpClient<IGeolocationService, GeolocationService>("geolocation")
                 .AddStandardResilienceHandler(ConfigureUpstreamResilience);
             services.AddHttpClient<ICurrentWeatherData, CurrentWeatherData>("openweathermap", client =>
@@ -105,7 +142,10 @@ namespace weather_backend.Hosting
                 // the key never reaches the logs; CurrentWeatherData logs a secret-free description instead.
                 .RemoveAllLoggers()
                 .AddStandardResilienceHandler(ConfigureUpstreamResilience);
+        }
 
+        private static void AddFeatureFlags(this IServiceCollection services, IConfiguration configuration)
+        {
             var configCatSdkKey = configuration.GetValue<string>("ConfigCat:Key");
             if (string.IsNullOrEmpty(configCatSdkKey))
             {
@@ -121,14 +161,21 @@ namespace weather_backend.Hosting
                     options.Logger = new ConfigCatToMSLoggerAdapter(logger);
                 });
             });
+        }
+
+        private static void AddAwsClients(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddAWSService<IAmazonSecurityTokenService>();
 
             services.AddDefaultAWSOptions(configuration.GetAWSOptions());
 
             // Local mode points DynamoDB alone at the container in database/; every other AWS client
-            // keeps the default options.
+            // keeps the default options. Both keys are read here, during registration, so a test host's
+            // configuration overrides cannot change them - tests replace IAmazonDynamoDB instead.
             if (configuration.GetValue("DynamoDb:LocalMode", false))
             {
-                services.AddAWSService<IAmazonDynamoDB>(new AWSOptions { DefaultClientConfig = { ServiceURL = "http://localhost:8000" } });
+                var localServiceUrl = configuration.GetValue("DynamoDb:LocalServiceUrl", DefaultDynamoDbLocalServiceUrl);
+                services.AddAWSService<IAmazonDynamoDB>(new AWSOptions { DefaultClientConfig = { ServiceURL = localServiceUrl } });
             }
             else
             {
@@ -140,6 +187,12 @@ namespace weather_backend.Hosting
                 .WithDynamoDBClient(serviceProvider.GetRequiredService<IAmazonDynamoDB>)
                 .Build());
 
+            services.AddAWSService<IAmazonSimpleSystemsManagement>();
+            services.AddAWSService<IAmazonTranslate>();
+        }
+
+        private static void AddOptionalStores(this IServiceCollection services, IConfiguration configuration)
+        {
             // Redis is optional. With no connection string nothing is registered, and NewFeatureController
             // answers 503 on its Redis routes instead of failing to construct - which used to take its
             // Redis-free routes down with them.
@@ -156,23 +209,6 @@ namespace weather_backend.Hosting
                 });
             }
 
-            services.AddAWSService<IAmazonSimpleSystemsManagement>();
-            services.AddAWSService<IAmazonTranslate>();
-            services.AddSingleton<ILanguageTranslatorService, LanguageTranslatorService>();
-
-            services.AddInfrastructureServices(configuration);
-            services.AddApplicationServices(configuration);
-            // Singleton: EmailService is stateless now that the SmtpClient is created per send, and the
-            // singleton Scheduler depends on it.
-            services.AddSingleton<IEmailService, EmailService>();
-            services.AddTransient<ICityList, CityList>();
-            services.AddSingleton<IEmailCodeService, EmailCodeService>();
-            services.AddSingleton<IPrimeNumberService, PrimeNumberService>();
-            services.AddSingleton<IStringBase64Service, StringBase64Service>();
-            // HybridCache keeps its in-process tier in the shared IMemoryCache registered above.
-            services.AddHybridCache();
-            services.AddSingleton<IWeatherCacheService, WeatherCacheService>();
-
             // Postgres backs /academic only and is optional, like Redis: with no connection string nothing is
             // registered and AcademicController answers 503. NpgsqlDataSource owns the connection pool, so it
             // is a singleton; the container disposes it on shutdown.
@@ -182,28 +218,57 @@ namespace weather_backend.Hosting
                 services.AddSingleton(_ => NpgsqlDataSource.Create(academicConnectionString));
                 services.AddSingleton<IAcademicService, AcademicService>();
             }
+        }
 
-            services.AddHttpContextAccessor();
+        private static void AddApplicationLayers(this IServiceCollection services)
+        {
+            services.AddSingleton<ILanguageTranslatorService, LanguageTranslatorService>();
+
+            services.AddInfrastructureServices();
+            services.AddApplicationServices();
+            // Singleton: EmailService is stateless now that the SmtpClient is created per send, and the
+            // singleton Scheduler depends on it.
+            services.AddSingleton<IEmailService, EmailService>();
+            services.AddTransient<ICityList, CityList>();
+            services.AddSingleton<IEmailCodeService, EmailCodeService>();
+            services.AddSingleton<IPrimeNumberService, PrimeNumberService>();
+            services.AddSingleton<IStringBase64Service, StringBase64Service>();
 
             services.AddSingleton<IPhoneService, PhoneService>();
+        }
 
+        private static void AddWeatherCaching(this IServiceCollection services)
+        {
+            // HybridCache keeps its in-process tier in the shared IMemoryCache registered above.
+            services.AddHybridCache();
+            services.AddSingleton<IWeatherCacheService, WeatherCacheService>();
+        }
+
+        private static void AddSecrets(this IServiceCollection services)
+        {
             services.AddSingleton<SecretMemoryCache>();
             services.AddSingleton<ISecretService, SecretService>();
+        }
+
+        private static void AddBackgroundWork(this IServiceCollection services)
+        {
             services.AddHostedService<QueuedHostedService>();
-            services.AddSingleton<IBackgroundTaskQueue>(_ =>
+            services.AddSingleton<IBackgroundTaskQueue>(serviceProvider =>
             {
-                var queueCapacity = 100;
+                // Read when the queue is first resolved rather than at registration, so test hosts can override it.
+                var queueCapacity = serviceProvider.GetRequiredService<IConfiguration>()
+                    .GetValue("BackgroundTaskQueue:Capacity", DefaultBackgroundTaskQueueCapacity);
                 return new DefaultBackgroundTaskQueue(queueCapacity);
             });
 
             // services.AddSingleton<IKafkaProducer, KafkaProducer>();
             services.AddHostedService<Scheduler>();
             // services.AddHostedService<KafkaHostedService>();
+        }
+
+        private static void AddApiDocumentation(this IServiceCollection services)
+        {
             services.AddSwaggerGen(c => { c.SwaggerDoc("v1", new OpenApiInfo { Title = "weather_backend", Version = "v1" }); });
-
-            services.AddStartupTask<WarmupServicesStartupTask>();
-
-            return services;
         }
     }
 }

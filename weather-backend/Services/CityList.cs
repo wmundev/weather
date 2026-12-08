@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -27,12 +28,12 @@ namespace weather_backend.Services
         }
 
 
-        public async Task PopulateDynamoDbDatabase()
+        public async Task PopulateDynamoDbDatabase(CancellationToken cancellationToken = default)
         {
             var allCities = _cityRepository.GetAllCitiesFromJsonFile();
 
             foreach (var city in allCities)
-                await _cityRepository.SaveRecord(city.ToDynamoDbCity());
+                await _cityRepository.SaveRecord(city.ToDynamoDbCity(), cancellationToken);
         }
 
         public IEnumerable<City> GetAllCitiesInAustralia()
@@ -43,7 +44,7 @@ namespace weather_backend.Services
             return australiaCities;
         }
 
-        public async Task<DynamoDbCity?> GetCityInfo(string name)
+        public async Task<DynamoDbCity?> GetCityInfo(string name, CancellationToken cancellationToken = default)
         {
             // The key is prefixed because the cache is shared, and the name comes straight from the route.
             var cacheKey = $"city:{name}";
@@ -55,7 +56,7 @@ namespace weather_backend.Services
 
             _logger.LogDebug("Cache miss for city {CityName}, fetching from DynamoDB", name);
 
-            var result = await _cityRepository.GetCity(name);
+            var result = await _cityRepository.GetCity(name, cancellationToken);
 
             // Misses are not cached: an unknown name is usually a typo or a probe, and caching them
             // would let arbitrary input grow the shared cache without bound.

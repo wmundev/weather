@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using weather_backend.Contracts.Responses;
@@ -50,15 +51,16 @@ namespace weather_backend.Controllers
         /// Retrieves information about a specific city by its name.
         /// </summary>
         /// <param name="name">The name of the city to retrieve information for.</param>
+        /// <param name="cancellationToken">Cancelled when the caller disconnects.</param>
         /// <returns>
         /// An <see cref="ActionResult"/> containing the <see cref="CityResponse"/> information.
         /// Returns a <see cref="NotFoundResult"/> if the city is not found.
         /// </returns>
         [HttpGet]
         [Route("{name}")]
-        public async Task<ActionResult<CityResponse>> GetCityInformation(string name)
+        public async Task<ActionResult<CityResponse>> GetCityInformation(string name, CancellationToken cancellationToken)
         {
-            var city = await _cityList.GetCityInfo(name);
+            var city = await _cityList.GetCityInfo(name, cancellationToken);
             if (city is null)
             {
                 return NotFound();

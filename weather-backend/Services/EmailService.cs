@@ -2,6 +2,7 @@
 using System.Net;
 using System.Net.Mail;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -25,7 +26,7 @@ namespace weather_backend.Services
         /// <summary>
         /// Sends an email. The returned task completes only once the message has been handed to the SMTP server.
         /// </summary>
-        public async Task SendEmail(string subject, string body, string receiver)
+        public async Task SendEmail(string subject, string body, string receiver, CancellationToken cancellationToken = default)
         {
             // Credentials are fetched here rather than in the constructor: GetSecrets is async, and blocking
             // on it during construction stalls every request that resolves this service.
@@ -55,7 +56,7 @@ namespace weather_backend.Services
                 SubjectEncoding = Encoding.UTF8
             };
 
-            await smtpClient.SendMailAsync(mailMessage);
+            await smtpClient.SendMailAsync(mailMessage, cancellationToken);
 
             _logger.LogInformation("Email with subject {Subject} sent", subject);
         }

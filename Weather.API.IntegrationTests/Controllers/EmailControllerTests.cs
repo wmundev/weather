@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -33,7 +34,7 @@ namespace Weather.API.IntegrationTests.Controllers
         {
             var mockDynamo = Substitute.For<IEmailCodeRepository>();
             var expectedEntity = new EmailCodeEntity { Id = 123, Code = "TEST-CODE", Email = "test@example.com" };
-            mockDynamo.LoadEmailCode().Returns(expectedEntity);
+            mockDynamo.LoadEmailCode(Arg.Any<CancellationToken>()).Returns(expectedEntity);
             var client = CreateClient(mockDynamo, ApiKey);
 
             var response = await client.SendAsync(Request(ApiKey));
@@ -50,7 +51,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task GetEmailCode_WhenTheApiKeyIsValid_ShouldKeepTheWireShape()
         {
             var mockDynamo = Substitute.For<IEmailCodeRepository>();
-            mockDynamo.LoadEmailCode().Returns(new EmailCodeEntity { Id = 123, Code = "TEST-CODE", Email = "test@example.com" });
+            mockDynamo.LoadEmailCode(Arg.Any<CancellationToken>()).Returns(new EmailCodeEntity { Id = 123, Code = "TEST-CODE", Email = "test@example.com" });
             var client = CreateClient(mockDynamo, ApiKey);
 
             var response = await client.SendAsync(Request(ApiKey));
@@ -73,7 +74,7 @@ namespace Weather.API.IntegrationTests.Controllers
             var response = await client.SendAsync(Request(suppliedKey));
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-            await mockDynamo.DidNotReceive().LoadEmailCode();
+            await mockDynamo.DidNotReceiveWithAnyArgs().LoadEmailCode(default);
         }
 
         [Fact]
@@ -85,7 +86,7 @@ namespace Weather.API.IntegrationTests.Controllers
             var response = await client.SendAsync(Request("anything"));
 
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-            await mockDynamo.DidNotReceive().LoadEmailCode();
+            await mockDynamo.DidNotReceiveWithAnyArgs().LoadEmailCode(default);
         }
 
         private static HttpRequestMessage Request(string? apiKey)

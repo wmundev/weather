@@ -15,9 +15,9 @@ namespace weather_repository.EmailCode
             _dynamoDbContext = dynamoDbContext ?? throw new ArgumentNullException(nameof(dynamoDbContext));
         }
 
-        public Task<EmailCodeEntity> LoadEmailCode()
+        public Task<EmailCodeEntity> LoadEmailCode(CancellationToken cancellationToken = default)
         {
-            return _dynamoDbContext.LoadAsync<EmailCodeEntity>(EmailCodeId);
+            return _dynamoDbContext.LoadAsync<EmailCodeEntity>(EmailCodeId, cancellationToken);
         }
     }
 }

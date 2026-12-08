@@ -468,6 +468,18 @@ paths:
             text/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '502':
+          description: Bad Gateway
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/LanguageTranslator/generate:
     post:
       tags:
@@ -1381,8 +1393,8 @@ components:
       type: object
       properties:
         id:
-          type: number
-          format: double
+          type: integer
+          format: int64
         name:
           type: string
           nullable: true
@@ -1508,6 +1520,18 @@ components:
         - 11
       type: integer
       format: int32
+    Precipitation:
+      type: object
+      properties:
+        1h:
+          type: number
+          format: double
+          nullable: true
+        3h:
+          type: number
+          format: double
+          nullable: true
+      additionalProperties: false
     ProblemDetails:
       type: object
       properties:
@@ -1528,18 +1552,6 @@ components:
           type: string
           nullable: true
       additionalProperties: { }
-    Rain:
-      type: object
-      properties:
-        1h:
-          type: number
-          format: double
-          nullable: true
-        3h:
-          type: number
-          format: double
-          nullable: true
-      additionalProperties: false
     RedisSaveTestDto:
       required:
         - value
@@ -1547,18 +1559,6 @@ components:
       properties:
         value:
           type: string
-          nullable: true
-      additionalProperties: false
-    Snow:
-      type: object
-      properties:
-        1h:
-          type: number
-          format: double
-          nullable: true
-        3h:
-          type: number
-          format: double
           nullable: true
       additionalProperties: false
     ValidatePhoneNumberModel:
@@ -1623,12 +1623,12 @@ components:
         clouds:
           $ref: '#/components/schemas/Cloud'
         rain:
-          $ref: '#/components/schemas/Rain'
+          $ref: '#/components/schemas/Precipitation'
         snow:
-          $ref: '#/components/schemas/Snow'
+          $ref: '#/components/schemas/Precipitation'
         dt:
           type: integer
-          format: int32
+          format: int64
         sys:
           $ref: '#/components/schemas/WeatherSystem'
         timezone:
@@ -1662,10 +1662,10 @@ components:
           nullable: true
         sunrise:
           type: integer
-          format: int32
+          format: int64
         sunset:
           type: integer
-          format: int32
+          format: int64
       additionalProperties: false
     WeatherUnit:
       enum:

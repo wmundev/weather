@@ -51,34 +51,34 @@ namespace weather_backend.Models
      */
     public class WeatherData
     {
-        [JsonPropertyName("coord")] public required Coordinate coord { get; set; }
+        [JsonPropertyName("coord")] public required Coordinate Coord { get; set; }
 
-        [JsonPropertyName("weather")] public required Weather[] weather { get; set; }
+        [JsonPropertyName("weather")] public required Weather[] Weather { get; set; }
 
         [JsonPropertyName("base")] public string? BaseInfo { get; set; }
 
-        [JsonPropertyName("main")] public required MainWeather main { get; set; }
+        [JsonPropertyName("main")] public required MainWeather Main { get; set; }
 
-        [JsonPropertyName("visibility")] public int visibility { get; set; }
+        [JsonPropertyName("visibility")] public int Visibility { get; set; }
 
-        [JsonPropertyName("wind")] public required Wind wind { get; set; }
+        [JsonPropertyName("wind")] public required Wind Wind { get; set; }
 
-        [JsonPropertyName("clouds")] public required Cloud clouds { get; set; }
+        [JsonPropertyName("clouds")] public required Cloud Clouds { get; set; }
 
-        [JsonPropertyName("rain")] public Rain? rain { get; set; }
+        [JsonPropertyName("rain")] public Precipitation? Rain { get; set; }
 
-        [JsonPropertyName("snow")] public Snow? snow { get; set; }
+        [JsonPropertyName("snow")] public Precipitation? Snow { get; set; }
 
-        [JsonPropertyName("dt")] public int dt { get; set; }
+        [JsonPropertyName("dt")] public long Dt { get; set; }
 
-        [JsonPropertyName("sys")] public required WeatherSystem sys { get; set; }
+        [JsonPropertyName("sys")] public required WeatherSystem Sys { get; set; }
 
-        [JsonPropertyName("timezone")] public int timezone { get; set; }
+        [JsonPropertyName("timezone")] public int Timezone { get; set; }
 
-        [JsonPropertyName("id")] public int id { get; set; }
+        [JsonPropertyName("id")] public int Id { get; set; }
 
-        [JsonPropertyName("name")] public required string name { get; set; }
+        [JsonPropertyName("name")] public required string Name { get; set; }
 
-        [JsonPropertyName("cod")] public int cod { get; set; }
+        [JsonPropertyName("cod")] public int Cod { get; set; }
     }
 }

@@ -20,9 +20,6 @@
     <PackageReference Include="StackExchange.Redis" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
-    <!-- Newtonsoft.Json is used by LanguageTranslatorService (ExpandoObjectConverter) only;
-         the weather models are serialized with System.Text.Json. -->
-    <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
   <ItemGroup>
     <!-- The city dataset must reach the output directory: a <Folder> entry is only an IDE marker and
@@ -30,6 +27,10 @@
     <Content Update="Assets\city.list.json" CopyToOutputDirectory="PreserveNewest" />
     <Folder Include="HealthChecks\" />
     <Folder Include="Services\Scheduler\Jobs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lets the unit tests reach test seams such as SecretMemoryCache's clock without making them public API. -->
+    <InternalsVisibleTo Include="weather-test" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\weather-application\weather-application.csproj" />

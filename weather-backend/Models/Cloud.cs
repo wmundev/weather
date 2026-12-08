@@ -4,6 +4,6 @@ namespace weather_backend.Models
 {
     public class Cloud
     {
-        [JsonPropertyName("all")] public int all { get; set; }
+        [JsonPropertyName("all")] public int All { get; set; }
     }
 }

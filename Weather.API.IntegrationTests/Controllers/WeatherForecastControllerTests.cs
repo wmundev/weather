@@ -84,7 +84,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataById_Coordinates_ReturnsOk()
+        public async Task GetWeatherByCoordinates_WhenRetrieved_ShouldReturnOk()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
             var expectedWeather = CreateValidWeatherData("Coordinates City");
@@ -102,7 +102,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataById_CityName_ReturnsOk()
+        public async Task GetWeatherByCityName_WhenRetrieved_ShouldReturnOk()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
             var expectedWeather = CreateValidWeatherData("London");
@@ -120,7 +120,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataById_CityId_ReturnsOk()
+        public async Task GetWeatherByCityId_WhenRetrieved_ShouldReturnOk()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
             var expectedWeather = CreateValidWeatherData("CityById");
@@ -152,7 +152,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataById_ZipCode_ReturnsOk()
+        public async Task GetWeatherByZipCode_WhenRetrieved_ShouldReturnOk()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
             var expectedWeather = CreateValidWeatherData("Zip City");
@@ -195,7 +195,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetWeatherByCoordinates_NotFound_Returns404()
+        public async Task GetWeatherByCoordinates_WhenUpstreamReturns404_ShouldReturn404()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
 
@@ -211,7 +211,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetWeatherByCoordinates_WhenUpstreamRejectsQuery_Returns400()
+        public async Task GetWeatherByCoordinates_WhenUpstreamRejectsQuery_ShouldReturn400()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
 
@@ -285,7 +285,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetWeatherByCoordinates_WhenUpstreamTimesOut_Returns503()
+        public async Task GetWeatherByCoordinates_WhenUpstreamTimesOut_ShouldReturn503()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
 
@@ -303,7 +303,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetWeatherByCityName_WhenCircuitBreakerIsOpen_Returns503()
+        public async Task GetWeatherByCityName_WhenCircuitBreakerIsOpen_ShouldReturn503()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
 

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Threading.Tasks;
-using weather_backend;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
 using Xunit;
 
 namespace Weather.API.IntegrationTests
@@ -20,7 +20,7 @@ namespace Weather.API.IntegrationTests
         [InlineData("{evil}")]
         [InlineData("{0} {1} {2}")]
         [InlineData("{Unclosed")]
-        public async Task CorrelationIdHeader_IsNeverTreatedAsALogTemplate(string correlationId)
+        public async Task CorrelationIdHeader_WhenItContainsTemplateSyntax_ShouldNeverBeTreatedAsALogTemplate(string correlationId)
         {
             var client = _factory.CreateClient();
 

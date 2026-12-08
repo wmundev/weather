@@ -15,7 +15,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public void EncryptDecryptTest()
+        public void EncryptDecrypt_WhenRoundTripped_ShouldReturnTheOriginalBytes()
         {
             var text = Encoding.UTF8.GetBytes("Got more soul than a sock with a hole");
 
@@ -28,7 +28,7 @@ namespace weather_test.Services
         [InlineData("café")]
         [InlineData("日本語のテキスト")]
         [InlineData("emoji \U0001F327 and accents: àéîõü")]
-        public void EncryptDecrypt_RoundTripsNonAsciiText(string original)
+        public void EncryptDecrypt_WhenTheTextIsNonAscii_ShouldRoundTrip(string original)
         {
             // The controller used Encoding.ASCII, which replaced every non-ASCII character with '?'
             // before the text ever reached this service.
@@ -41,7 +41,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public void Encrypt_UsesAFreshKeyAndNonceEachTime()
+        public void Encrypt_WhenCalledTwice_ShouldUseAFreshKeyAndNonce()
         {
             var text = Encoding.UTF8.GetBytes("same message");
 

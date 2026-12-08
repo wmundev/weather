@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.WebUtilities;
-using weather_backend;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -18,7 +18,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task CapitalizeFirstWordTest()
+        public async Task CapitalizeFirstWord_WhenGivenWords_ShouldCapitalizeEach()
         {
             var client = _factory.CreateClient();
 
@@ -29,10 +29,10 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task CapitalizeFirstWordWithConjunctionTest()
+        public async Task CapitalizeFirstWord_WhenInputHasAConjunction_ShouldLeaveItLowercase()
         {
             var client = _factory.CreateClient();
-            var query = new Dictionary<string, string> {{"input", "hello world and goodbye world"}};
+            var query = new Dictionary<string, string> { { "input", "hello world and goodbye world" } };
 
             var response = await client.GetAsync(QueryHelpers.AddQueryString(path, query!));
 
@@ -46,7 +46,7 @@ namespace Weather.API.IntegrationTests.Controllers
         public async Task CapitalizeFirstWord_WhenInputHasEmptyWords_ShouldPreserveSpacing(string input, string expected)
         {
             var client = _factory.CreateClient();
-            var query = new Dictionary<string, string> {{"input", input}};
+            var query = new Dictionary<string, string> { { "input", input } };
 
             var response = await client.GetAsync(QueryHelpers.AddQueryString(path, query!));
 

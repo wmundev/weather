@@ -2,12 +2,12 @@
 using weather_backend.Services;
 using Xunit;
 
-namespace weather_test
+namespace weather_test.Services
 {
     public sealed class TimeServiceTest
     {
         [Fact]
-        public void CompareTimeTest()
+        public void CompareTime_WhenTheFirstDateIsEarlier_ShouldReturnMinusOne()
         {
             var date1 = new DateTime(2020, 12, 20);
             var date2 = DateTime.Now;
@@ -18,7 +18,7 @@ namespace weather_test
         }
 
         [Fact]
-        public void CalculateTimeDifferenceToMinutesTest()
+        public void CalculateTimeDifferenceToMinutes_WhenGivenTwoTimes_ShouldReturnTheDifferenceInMinutes()
         {
             var result = TimeService.CalculateTimeDifferenceToMinutes(1, 20, 2, 40);
 

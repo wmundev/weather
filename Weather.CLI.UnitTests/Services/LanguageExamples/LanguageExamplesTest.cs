@@ -1,5 +1,5 @@
+using TestShared;
 using Weather.CLI.Services.LanguageExamples;
-using Weather.CLI.UnitTests.TestHelpers;
 
 namespace Weather.CLI.UnitTests.Services.LanguageExamples
 {
@@ -18,7 +18,7 @@ namespace Weather.CLI.UnitTests.Services.LanguageExamples
         [Fact]
         public void RenameCopy_WhenCalled_ShouldLeaveTheCallersStructUnchanged()
         {
-            var original = new StructCopyExample.Person {Name = "original", Age = 11};
+            var original = new StructCopyExample.Person { Name = "original", Age = 11 };
 
             var renamed = StructCopyExample.RenameCopy(original, "renamed");
 

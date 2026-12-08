@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using NSubstitute;
+using TestShared;
 using weather_backend.Contracts.Requests;
 using weather_backend.Models;
 using weather_backend.Services;
@@ -58,7 +59,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task FetchWeatherData_DoesNotLogTheApiKey()
+        public async Task FetchWeatherData_WhenCalled_ShouldNotLogTheApiKey()
         {
             var (sut, _, logger) = CreateSut();
 
@@ -70,7 +71,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataByCoordinates_FormatsCoordinatesWithTheInvariantCulture()
+        public async Task GetCurrentWeatherDataByCoordinates_WhenTheCurrentCultureDiffers_ShouldFormatCoordinatesWithTheInvariantCulture()
         {
             var originalCulture = CultureInfo.CurrentCulture;
             try
@@ -93,7 +94,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataByCityId_FormatsCityIdWithTheInvariantCulture()
+        public async Task GetCurrentWeatherDataByCityId_WhenTheCurrentCultureDiffers_ShouldFormatTheCityIdWithTheInvariantCulture()
         {
             var originalCulture = CultureInfo.CurrentCulture;
             try
@@ -113,7 +114,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task FetchWeatherData_BindsFieldsWhoseJsonNameDiffersFromThePropertyName()
+        public async Task FetchWeatherData_WhenTheJsonNameDiffersFromThePropertyName_ShouldBindTheField()
         {
             var (sut, _, _) = CreateSut();
 
@@ -126,7 +127,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task FetchWeatherData_BindsTheStandardFields()
+        public async Task FetchWeatherData_WhenTheResponseIsValid_ShouldBindTheStandardFields()
         {
             var (sut, _, _) = CreateSut();
 
@@ -163,7 +164,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetCurrentWeatherDataByZipCode_SendsZipAndCountry()
+        public async Task GetCurrentWeatherDataByZipCode_WhenCalled_ShouldSendZipAndCountry()
         {
             var (sut, handler, _) = CreateSut();
 

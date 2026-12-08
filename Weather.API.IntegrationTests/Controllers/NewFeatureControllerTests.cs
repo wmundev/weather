@@ -24,7 +24,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task RedisSaveTest()
+        public async Task RedisSaveTest_WhenRedisIsConfigured_ShouldReturnTrue()
         {
             var mockRedis = Substitute.For<IConnectionMultiplexer>();
             var mockDb = Substitute.For<IDatabase>();
@@ -41,7 +41,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task RedisGetTest()
+        public async Task RedisGetTest_WhenRedisIsConfigured_ShouldReturnTheStoredValue()
         {
             var mockRedis = Substitute.For<IConnectionMultiplexer>();
             var mockDb = Substitute.For<IDatabase>();

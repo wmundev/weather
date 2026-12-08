@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="NSubstitute"/>
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio">
@@ -19,5 +20,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Weather.CLI\Weather.CLI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Shared with weather-test: one copy of the helper, compiled into each test assembly. -->
+    <Compile Include="..\test-shared\RecordingLogger.cs" Link="TestHelpers\RecordingLogger.cs" />
   </ItemGroup>
 </Project>

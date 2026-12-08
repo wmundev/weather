@@ -17,6 +17,7 @@ AWS Elastic Beanstalk via `aws-dotnet-deploy`.
 | `weather-test/`                 | API unit tests                                      |
 | `Weather.API.IntegrationTests/` | API integration tests                               |
 | `Weather.CLI.UnitTests/`        | CLI unit tests                                      |
+| `test-shared/`                  | Test helpers linked into both unit test projects (`RecordingLogger`) |
 | `weather-infra/`                | Terraform - DynamoDB, IAM, Parameter Store          |
 | `weather-backend.Deployment/`   | Generated `aws-dotnet-deploy` CDK project           |
 | `bruno/`                        | Bruno API collection - the endpoint catalogue       |

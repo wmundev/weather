@@ -5,9 +5,9 @@ using Amazon.SimpleSystemsManagement;
 using Amazon.SimpleSystemsManagement.Model;
 using Microsoft.Extensions.Internal;
 using NSubstitute;
+using TestShared;
 using weather_backend.Models;
 using weather_backend.Services;
-using weather_test.TestHelpers;
 using Xunit;
 
 namespace weather_test.Services
@@ -79,7 +79,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task FetchSecret_CachesSuccessfulLookups()
+        public async Task FetchSecret_WhenTheLookupSucceeds_ShouldCacheIt()
         {
             SetParameterValue(ValidSecretsJson);
             var sut = CreateSut();
@@ -91,7 +91,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task FetchSecret_WhenTheParameterIsEmpty_Throws()
+        public async Task FetchSecret_WhenTheParameterIsEmpty_ShouldThrow()
         {
             SetParameterValue("");
 
@@ -102,7 +102,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task FetchSecret_WhenTheParameterIsEmpty_DoesNotCacheTheFailure()
+        public async Task FetchSecret_WhenTheParameterIsEmpty_ShouldNotCacheTheFailure()
         {
             SetParameterValue(null);
             var sut = CreateSut();
@@ -166,7 +166,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetSecrets_WhenTheDocumentIsIncomplete_ThrowsAConfigurationError()
+        public async Task GetSecrets_WhenTheDocumentIsIncomplete_ShouldThrowAConfigurationError()
         {
             SetParameterValue("{}");
 

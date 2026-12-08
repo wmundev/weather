@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
-using weather_backend;
 using Weather.API.IntegrationTests.setup;
+using weather_backend;
 using Xunit;
 
 namespace Weather.API.IntegrationTests.Controllers
@@ -15,7 +15,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task HealthEndpoint()
+        public async Task Health_WhenCalled_ShouldReturnHealthy()
         {
             var client = _factory.CreateClient();
 

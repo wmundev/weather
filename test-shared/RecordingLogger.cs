@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 
-namespace weather_test.TestHelpers
+namespace TestShared
 {
     /// <summary>
     /// Captures formatted log messages so tests can assert on what was, and was not, logged.

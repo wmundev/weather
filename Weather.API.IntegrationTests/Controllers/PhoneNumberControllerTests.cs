@@ -28,7 +28,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task ValidatePhoneNumberTest()
+        public async Task ValidatePhoneNumber_WhenTheNumberIsAValidMobile_ShouldReturnItsDetails()
         {
             var client = _factory.CreateClient();
             // taken from https://en.wikipedia.org/wiki/Telephone_numbers_in_Australia
@@ -45,7 +45,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task ValidatePhoneNumber_InvalidInput_ReturnsBadRequest()
+        public async Task ValidatePhoneNumber_WhenInputIsInvalid_ShouldReturnBadRequest()
         {
             var client = _factory.CreateClient();
             const string input = "implementing_this_feature_was_a_mistake";

@@ -26,7 +26,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetAcademicById_ReturnsAcademicInfo()
+        public async Task GetAcademicById_WhenTheAcademicExists_ShouldReturnAcademicInfo()
         {
             // Arrange
             var mockService = Substitute.For<IAcademicService>();
@@ -78,7 +78,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetAcademicById_WhenTheAcademicDoesNotExist_Returns404()
+        public async Task GetAcademicById_WhenTheAcademicDoesNotExist_ShouldReturn404()
         {
             // Arrange
             var mockService = Substitute.For<IAcademicService>();

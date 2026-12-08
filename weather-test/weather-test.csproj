@@ -21,4 +21,8 @@
   <ItemGroup>
     <ProjectReference Include="..\weather-backend\weather-backend.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Shared with Weather.CLI.UnitTests: one copy of the helper, compiled into each test assembly. -->
+    <Compile Include="..\test-shared\RecordingLogger.cs" Link="TestHelpers\RecordingLogger.cs" />
+  </ItemGroup>
 </Project>

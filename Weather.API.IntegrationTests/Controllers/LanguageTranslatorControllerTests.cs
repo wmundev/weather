@@ -20,7 +20,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GenerateLanguageFile_ReturnsOk()
+        public async Task GenerateLanguageFile_WhenCalled_ShouldReturnOkWithoutCallingTheService()
         {
             var mockService = Substitute.For<ILanguageTranslatorService>();
 

@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TestShared;
 using weather_backend.Services;
-using weather_test.TestHelpers;
 using Xunit;
 
 namespace weather_test.Services
@@ -32,7 +32,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task StartAsync_SchedulesWithoutThrowing()
+        public async Task StartAsync_WhenCalled_ShouldScheduleWithoutThrowing()
         {
             var job = new TestCronJob("* * * * *", new RecordingLogger<TestCronJob>());
 
@@ -43,7 +43,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task StartAsync_DoesNotBlockTheHost()
+        public async Task StartAsync_WhenCalled_ShouldNotBlockTheHost()
         {
             var job = new TestCronJob("0 22 * * *", new RecordingLogger<TestCronJob>());
 
@@ -54,7 +54,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task StopAsync_StopsTheJobPromptly()
+        public async Task StopAsync_WhenCalled_ShouldStopTheJobPromptly()
         {
             var job = new TestCronJob("0 22 * * *", new RecordingLogger<TestCronJob>());
             await job.StartAsync(CancellationToken.None);
@@ -68,7 +68,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task ExecuteTask_CompletesWhenTheJobIsStopped()
+        public async Task ExecuteTask_WhenTheJobIsStopped_ShouldComplete()
         {
             var job = new TestCronJob("0 22 * * *", new RecordingLogger<TestCronJob>());
             await job.StartAsync(CancellationToken.None);

@@ -22,7 +22,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetAsyncCancel_ReturnsBadRequest_WhenTaskIsCanceled()
+        public async Task GetAsyncCancel_WhenTaskIsCanceled_ShouldReturnBadRequest()
         {
             // Arrange
             var mockDynamoDbClient = Substitute.For<IMusicRepository>();

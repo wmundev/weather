@@ -46,7 +46,7 @@ namespace weather_test.Extensions
         }
 
         [Fact]
-        public void AddStructuredLogging_OutsideDevelopment_ShouldWriteParsableJsonWithNamedFields()
+        public void AddStructuredLogging_WhenOutsideDevelopment_ShouldWriteParsableJsonWithNamedFields()
         {
             var output = CaptureOutput(Environments.Production,
                 logger => logger.LogInformation(
@@ -74,7 +74,7 @@ namespace weather_test.Extensions
         }
 
         [Fact]
-        public void AddStructuredLogging_OutsideDevelopment_ShouldIncludeScopesAsFields()
+        public void AddStructuredLogging_WhenOutsideDevelopment_ShouldIncludeScopesAsFields()
         {
             var output = CaptureOutput(Environments.Production, logger =>
             {
@@ -92,7 +92,7 @@ namespace weather_test.Extensions
         }
 
         [Fact]
-        public void AddStructuredLogging_InDevelopment_ShouldWritePlainTextRatherThanJson()
+        public void AddStructuredLogging_WhenInDevelopment_ShouldWritePlainTextRatherThanJson()
         {
             var output = CaptureOutput(Environments.Development,
                 logger => logger.LogInformation("Handled {RequestMethod}", "GET"));

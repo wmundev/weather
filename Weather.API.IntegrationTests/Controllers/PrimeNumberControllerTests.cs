@@ -33,7 +33,7 @@ namespace Weather.API.IntegrationTests.Controllers
         // The largest int, and prime: the old loop ran ~2 billion iterations to answer this. It also sits
         // at the edge where i * i would overflow.
         [InlineData("2147483647")]
-        public async Task GetPrimeNumber_IsPrime_ReturnsTrue(string input)
+        public async Task GetPrimeNumber_WhenTheNumberIsPrime_ShouldReturnTrue(string input)
         {
             var mockConfigCat = Substitute.For<IConfigCatClient>();
             mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Any<CancellationToken>()).Returns(true);
@@ -58,7 +58,7 @@ namespace Weather.API.IntegrationTests.Controllers
         [InlineData("84")]
         [InlineData("90")]
         [InlineData("100")]
-        public async Task GetPrimeNumber_IsNotAPrime_ReturnsFalse(string input)
+        public async Task GetPrimeNumber_WhenTheNumberIsNotPrime_ShouldReturnFalse(string input)
         {
             var mockConfigCat = Substitute.For<IConfigCatClient>();
             mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Any<CancellationToken>()).Returns(true);
@@ -72,7 +72,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetPrimeNumber_FeatureDisabled_ReturnsBadRequest()
+        public async Task GetPrimeNumber_WhenTheFeatureIsDisabled_ShouldReturnBadRequest()
         {
             var mockConfigCat = Substitute.For<IConfigCatClient>();
             mockConfigCat.GetValueAsync("primenumber", false, Arg.Any<User?>(), Arg.Any<CancellationToken>()).Returns(false);
@@ -103,9 +103,11 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task FastestIteratingOverListTest()
+        public async Task FastestIteratingOverList_WhenCalled_ShouldReturnOk()
         {
-            var client = _factory.CreateClient();
+            // The route never reads the flag, but the controller still takes a ConfigCat client; a real one
+            // needs a valid SDK key, so substitute it.
+            var client = CreateClientWithMockConfigCat();
 
             var response = await client.GetAsync($"{path}/haha");
 

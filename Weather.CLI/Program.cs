@@ -11,7 +11,7 @@ var loggerFactory = LoggerFactory.Create(builder =>
 });
 var logger = loggerFactory.CreateLogger<SimpleService>();
 
-// var simpleService = new SimpleService(logger);
+// var simpleService = new SimpleService(logger, TimeProvider.System);
 
 // for (int i = 0; i < 1000000; i++)
 // {
@@ -31,7 +31,7 @@ Console.WriteLine(new string('-', 120));
 
 for (int i = 0; i < 20; i++)
 {
-    string[] prefixes = {"+919", "+918", "+4474", "+4475", "+4477", "+4478", "+4479", "+614"};
+    string[] prefixes = { "+919", "+918", "+4474", "+4475", "+4477", "+4478", "+4479", "+614" };
     string prefix = prefixes[random.Next(prefixes.Length)];
     string randomPhone = $"{prefix}{random.Next(10000000, 99999999)}";
     try

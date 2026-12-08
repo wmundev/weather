@@ -1,8 +1,8 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using TestShared;
 using weather_backend.HostedService;
-using weather_test.TestHelpers;
 using Xunit;
 
 namespace weather_test.HostedService

@@ -2,22 +2,26 @@ using Microsoft.Extensions.Logging;
 
 namespace Weather.CLI.Services
 {
-    public sealed class SimpleService(ILogger<SimpleService> logger)
+    public sealed class SimpleService(ILogger<SimpleService> logger, TimeProvider timeProvider)
     {
         private readonly ILogger<SimpleService> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        // Delays go through the TimeProvider so tests can advance a fake clock instead of waiting; the CLI
+        // passes TimeProvider.System, which waits in real time as before.
+        private readonly TimeProvider _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
 
         public async Task<int> DoThings()
         {
             Func<Task<int>> func = async () =>
             {
-                await Task.Delay(3000);
+                await Task.Delay(TimeSpan.FromSeconds(3), _timeProvider);
                 await Task.CompletedTask;
                 return 1;
             };
 
             Func<Task<char>> func2 = async () =>
             {
-                await Task.Delay(2000);
+                await Task.Delay(TimeSpan.FromSeconds(2), _timeProvider);
                 await Task.CompletedTask;
                 return 'c';
             };

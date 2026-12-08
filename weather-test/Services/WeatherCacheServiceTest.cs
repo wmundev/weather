@@ -4,13 +4,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
+using TestShared;
 using weather_backend;
 using weather_backend.Contracts.Requests;
 using weather_backend.Hosting;
 using weather_backend.Models;
 using weather_backend.Services;
 using weather_domain.Entities;
-using weather_test.TestHelpers;
 using Xunit;
 
 namespace weather_test.Services
@@ -48,7 +48,7 @@ namespace weather_test.Services
         [Theory]
         [InlineData("en-US")]
         [InlineData("de-DE")]
-        public void GenerateCacheKey_ForCoordinates_DoesNotVaryWithTheCurrentCulture(string culture)
+        public void GenerateCacheKey_WhenTheCurrentCultureChangesForCoordinates_ShouldNotVary(string culture)
         {
             var originalCulture = CultureInfo.CurrentCulture;
             try
@@ -68,7 +68,7 @@ namespace weather_test.Services
         [Theory]
         [InlineData("en-US")]
         [InlineData("de-DE")]
-        public void GenerateCacheKey_ForCityId_DoesNotVaryWithTheCurrentCulture(string culture)
+        public void GenerateCacheKey_WhenTheCurrentCultureChangesForACityId_ShouldNotVary(string culture)
         {
             var originalCulture = CultureInfo.CurrentCulture;
             try
@@ -86,7 +86,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public void GenerateCacheKey_DistinguishesUnitsAndLanguage()
+        public void GenerateCacheKey_WhenUnitsOrLanguageDiffer_ShouldReturnDifferentKeys()
         {
             var metric = _sut.GenerateCacheKey(new CityIdWeatherRequestDto { CityId = 7839805, Units = WeatherUnit.Metric });
             var imperial = _sut.GenerateCacheKey(new CityIdWeatherRequestDto { CityId = 7839805, Units = WeatherUnit.Imperial });
@@ -139,7 +139,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetOrFetchAsync_WithTheSharedCacheSizeLimit_ShouldKeepManyEntries()
+        public async Task GetOrFetchAsync_WhenTheSharedCacheSizeLimitApplies_ShouldKeepManyEntries()
         {
             // HybridCache sizes entries by payload bytes. Under the old entry-count limit of 1024, two or three
             // responses filled the shared cache and every further entry was evicted on arrival.
@@ -162,7 +162,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetOrFetchAsync_ShouldNotReturnDataCachedUnderADifferentKey()
+        public async Task GetOrFetchAsync_WhenDataIsCachedUnderADifferentKey_ShouldNotReturnIt()
         {
             await _sut.GetOrFetchAsync("cityid:7839805:metric:none", _ => Task.FromResult(CreateWeatherData("Melbourne")));
 

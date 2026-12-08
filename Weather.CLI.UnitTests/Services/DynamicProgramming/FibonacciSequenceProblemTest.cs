@@ -15,7 +15,7 @@ namespace Weather.CLI.UnitTests.Services.DynamicProgramming
         [InlineData(8, 21)]
         [InlineData(9, 34)]
         [InlineData(50, 12586269025)]
-        private void SolveProblem(long problem, long solution)
+        private void SolveProblem_WhenGivenAPosition_ShouldReturnTheFibonacciNumber(long problem, long solution)
         {
             // int[] problem = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
             // int[] solution = new[] { 1, 1, 2, 3, 5, 8, 13, 21, 34 };

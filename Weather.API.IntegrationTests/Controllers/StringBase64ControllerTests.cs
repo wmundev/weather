@@ -17,7 +17,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task DecodeBase64Test()
+        public async Task DecodeBase64_WhenInputIsValidBase64_ShouldReturnTheDecodedText()
         {
             var client = _factory.CreateClient();
             var input = "SGVsbG8gd29ybGQ="; // "Hello world" in Base64
@@ -29,7 +29,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task EncodeBase64Test()
+        public async Task EncodeBase64_WhenGivenText_ShouldReturnBase64()
         {
             var client = _factory.CreateClient();
             var input = "Hello world";

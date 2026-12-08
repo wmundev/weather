@@ -129,7 +129,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task UncachedWeatherEndpoint_ShouldThrottleAheadOfTheGlobalLimit()
+        public async Task UncachedWeatherEndpoint_WhenItsOwnLimitIsExceeded_ShouldThrottleAheadOfTheGlobalLimit()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
             mockWeather.GetCurrentWeatherDataByCityId(Arg.Any<long>(), Arg.Any<CancellationToken>())
@@ -153,7 +153,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task CachedWeatherEndpoint_ShouldNotInheritTheUncachedPolicy()
+        public async Task CachedWeatherEndpoint_WhenCalledPastTheUncachedLimit_ShouldNotInheritTheUncachedPolicy()
         {
             var mockWeather = Substitute.For<ICurrentWeatherData>();
             mockWeather.GetCurrentWeatherDataByCityName(Arg.Any<CityNameWeatherRequestDto>(), Arg.Any<CancellationToken>())

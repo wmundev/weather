@@ -28,7 +28,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetIpAddressTest()
+        public async Task GetIpAddress_WhenCalled_ShouldReturnTheIpAddress()
         {
             var mockService = Substitute.For<IGeolocationService>();
             mockService.GetIpAddress().Returns("127.0.0.1");
@@ -43,7 +43,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetLocationTest()
+        public async Task GetLocation_WhenTheServiceFindsALocation_ShouldReturnIt()
         {
             var mockService = Substitute.For<IGeolocationService>();
             mockService.GetLocation(Arg.Any<CancellationToken>()).Returns("Melbourne, Australia");
@@ -58,7 +58,7 @@ namespace Weather.API.IntegrationTests.Controllers
         }
 
         [Fact]
-        public async Task GetLocation_WhenTheClientIpIsUnavailable_ReturnsBadRequest()
+        public async Task GetLocation_WhenTheClientIpIsUnavailable_ShouldReturnBadRequest()
         {
             var mockService = Substitute.For<IGeolocationService>();
             mockService.GetLocation(Arg.Any<CancellationToken>()).Returns((string?)null);

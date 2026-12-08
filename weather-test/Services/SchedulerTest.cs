@@ -2,12 +2,12 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NSubstitute;
+using TestShared;
 using weather_backend;
 using weather_backend.Models;
 using weather_backend.Services.Interfaces;
 using weather_backend.Services.Scheduler;
 using weather_domain.Entities;
-using weather_test.TestHelpers;
 using Xunit;
 
 namespace weather_test.Services

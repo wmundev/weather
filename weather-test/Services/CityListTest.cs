@@ -37,7 +37,7 @@ namespace weather_test.Services
 
 
         [Fact]
-        public void GetAllCitiesInAustraliaTest()
+        public void GetAllCitiesInAustralia_WhenTheDatasetHasAnAustralianCity_ShouldReturnIt()
         {
             _mockCityRepository.GetAllCitiesFromJsonFile().Returns(new List<City>
             {
@@ -68,7 +68,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetCityInfo_CachesAFoundCity()
+        public async Task GetCityInfo_WhenTheCityIsFound_ShouldCacheIt()
         {
             var melbourne = new DynamoDbCity
             {
@@ -89,7 +89,7 @@ namespace weather_test.Services
         }
 
         [Fact]
-        public async Task GetCityInfo_WhenTheCityIsUnknown_DoesNotStoreACacheEntry()
+        public async Task GetCityInfo_WhenTheCityIsUnknown_ShouldNotStoreACacheEntry()
         {
             _mockCityRepository.GetCity("NotACity").Returns((DynamoDbCity?)null);
 

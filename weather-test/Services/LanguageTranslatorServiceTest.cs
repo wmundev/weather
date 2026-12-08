@@ -7,8 +7,8 @@ using System.Threading.Tasks;
 using Amazon.Translate;
 using Amazon.Translate.Model;
 using NSubstitute;
+using TestShared;
 using weather_backend.Services;
-using weather_test.TestHelpers;
 using Xunit;
 
 namespace weather_test.Services

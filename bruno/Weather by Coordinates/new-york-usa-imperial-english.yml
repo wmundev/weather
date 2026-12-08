@@ -1,0 +1,37 @@
+info:
+  name: New York, USA (Imperial, English)
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/weather/coordinates?latitude=40.7128&longitude=-74.0060&units=Imperial&lang=en"
+  params:
+    - name: latitude
+      value: "40.7128"
+      type: query
+    - name: longitude
+      value: "-74.0060"
+      type: query
+    - name: units
+      value: Imperial
+      type: query
+    - name: lang
+      value: en
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Weather for New York using coordinates with Imperial units (Fahrenheit).

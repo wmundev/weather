@@ -1,0 +1,36 @@
+info:
+  name: Health Check
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/health"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("reports Healthy", function () {
+          expect(res.getBody()).to.equal("Healthy");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /health`
+
+  ASP.NET Core health check endpoint, registered in `WeatherApiPipeline.UseWeatherApi` via
+  `endpoints.MapHealthChecks("/health")`. Returns the plain text `Healthy`.
+
+  Use it as the liveness probe. It is exempt from rate limiting.

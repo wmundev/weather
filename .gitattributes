@@ -26,7 +26,6 @@ Dockerfile      text eol=lf
 #
 *.cs            text diff=csharp
 *.csproj        text
-*.bru           text
 *.tf            text
 *.tfvars        text
 

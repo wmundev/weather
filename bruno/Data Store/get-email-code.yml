@@ -1,0 +1,37 @@
+info:
+  name: Get Email Code
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/email/code"
+  headers:
+    - name: X-Api-Key
+      value: "{{emailCodeApiKey}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /api/email/code`
+
+  Loads the stored email code from DynamoDB and returns it as an
+  `EmailCodeResponse` (`id`, `code`, `email`). Requires the `X-Api-Key` header.
+
+  | Header      | Required | Notes                                         |
+  | ----------- | -------- | --------------------------------------------- |
+  | `X-Api-Key` | yes      | Must equal the API's `EmailCode:ApiKey` value |
+
+  Set `emailCodeApiKey` as a secret in the Bruno environment - it is never
+  written to the collection files. Locally, give the API a key with
+  `dotnet user-secrets set EmailCode:ApiKey <key> --project weather-backend`;
+  in production it comes from the `EMAIL_CODE_API_KEY` GitHub Actions secret.
+
+  No status assert: the result depends on that secret being set, and the API
+  answers `503` when it has no key configured.

@@ -1,0 +1,30 @@
+info:
+  name: Check Prime Number
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/prime-number?number=97"
+  params:
+    - name: number
+      value: "97"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /api/prime-number`
+
+  | Param    | Required | Notes                     |
+  | -------- | -------- | ------------------------- |
+  | `number` | yes      | Integer to test           |
+
+  Returns `true`/`false`; numbers below 2 are never prime. Returns `400 "Not enabled"` when the `primenumber`
+  ConfigCat flag is off, so no status assertion is set here.

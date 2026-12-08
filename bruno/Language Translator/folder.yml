@@ -1,0 +1,13 @@
+info:
+  name: Language Translator
+  type: folder
+  seq: 16
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    `LanguageTranslatorController` - generates the localised resource files under
+    `weather-backend/Assets/Generated` via AWS Translate.
+  type: text/markdown

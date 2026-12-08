@@ -72,7 +72,7 @@ declared with `[ProducesResponseType]`, not just the happy path.
 `weather-backend/Controllers/` has a corresponding request in `bruno/`, and that
 invariant is the whole point of keeping the collection in the repo.
 
-Do not hand-write the `.bru` file from memory; the skill carries the conventions
+Do not hand-write the request `.yml` file from memory; the skill carries the conventions
 (`{{baseUrl}}`, `auth: inherit`, path params as `:name`, when to assert a status,
 required `docs` blocks).
 

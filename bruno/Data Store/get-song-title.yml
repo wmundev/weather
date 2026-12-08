@@ -1,0 +1,26 @@
+info:
+  name: Get Song Title
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/music/song-title"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /api/music/song-title`
+
+  Demonstrates `CancellationToken` handling: the controller starts the DynamoDB
+  load and then **immediately cancels it**. If the cancellation wins you get
+  `400` with `ProblemDetails { type: "typeisfailed", detail: "Failed" }`; if the
+  load completes first you get `200` with the song title.
+
+  The outcome is a race, so no status assertion is set.

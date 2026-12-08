@@ -1,0 +1,16 @@
+info:
+  name: City Data
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    `CityController` - the Australian city list loaded at startup, plus per-city
+    lookups backed by DynamoDB.
+
+    Requires DynamoDB to be reachable. See `database/dynamodb/` for the local
+    container setup.
+  type: text/markdown

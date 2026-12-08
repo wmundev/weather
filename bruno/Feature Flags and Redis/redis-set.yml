@@ -1,0 +1,38 @@
+info:
+  name: Redis Set
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/feature/redis"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "value": "hello from bruno"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `POST /feature/redis`
+
+  Writes `value` to Redis under the hard-coded key `foo`. Returns the
+  `StringSetAsync` result (`True`). Returns `503` when `Redis:ConnectionString`
+  is not configured.

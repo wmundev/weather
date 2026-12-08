@@ -1,0 +1,33 @@
+info:
+  name: Get Academic By Id
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/academic?id=100"
+  params:
+    - name: id
+      value: "100"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /academic`
+
+  | Param | Required | Notes                    |
+  | ----- | -------- | ------------------------ |
+  | `id`  | yes      | Academic `ACNUM`         |
+
+  Returns an `AcademicResponse` (`academicNumber`, `departmentNumber`,
+  `familyName`, `givenName`, `initials`, `title`), `404` when no record has that
+  ID, or `503` when `ConnectionStrings:Academic` is not configured. The seed data
+  starts at `ACNUM` 100. No status assertion, since the result depends on
+  Postgres being configured and seeded.

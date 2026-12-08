@@ -1,0 +1,33 @@
+info:
+  name: List Australian Cities - Below Minimum (400)
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/city/all?num=0"
+  params:
+    - name: num
+      value: "0"
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /city/all` with `num` below the minimum of 1.
+
+  Negative case - `num` carries `[Range(1, 500)]`, so `0` (or any negative
+  number) is rejected by model validation with `400 Bad Request` and a
+  `ValidationProblemDetails` body whose `errors.num` explains the range.

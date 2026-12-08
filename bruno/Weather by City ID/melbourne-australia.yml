@@ -1,0 +1,31 @@
+info:
+  name: "Melbourne, Australia (ID: 7839805)"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/weather/city/:cityId?units=Metric"
+  params:
+    - name: units
+      value: Metric
+      type: query
+    - name: cityId
+      value: "7839805"
+      type: path
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Weather for Melbourne using its OpenWeatherMap city ID. This is the API's default city.

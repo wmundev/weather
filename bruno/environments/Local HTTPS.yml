@@ -1,0 +1,6 @@
+name: Local HTTPS
+variables:
+  - name: baseUrl
+    value: https://localhost:5001
+  - secret: true
+    name: emailCodeApiKey

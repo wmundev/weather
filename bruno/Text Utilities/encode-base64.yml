@@ -1,0 +1,41 @@
+info:
+  name: Encode Base64
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/stringbase64/encodebase64?stringToEncode=hello from bruno"
+  params:
+    - name: stringToEncode
+      value: hello from bruno
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body
+        method: jsonq
+      variable:
+        name: encodedString
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /api/stringbase64/encodebase64`
+
+  UTF-8 encodes the input and returns it as a Base64 string. The result is
+  stored in the `encodedString` runtime variable for **Decode Base64**.

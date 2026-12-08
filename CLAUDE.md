@@ -44,11 +44,12 @@ prefer them over improvising.
 ## Endpoint changes require the Bruno sync skill
 
 `bruno/` holds one request per HTTP endpoint plus negative cases for documented
-failure branches. It is committed and expected to stay correct.
+failure branches, in Bruno's OpenCollection YAML format (`opencollection.yml`,
+one `.yml` per request). It is committed and expected to stay correct.
 
 **Any change to a route, HTTP verb, query/route parameter, or request body must
-invoke `bruno-collection-sync` in the same change.** Do not hand-write `.bru`
-files from memory. This covers endpoints registered outside controllers too, such
+invoke `bruno-collection-sync` in the same change.** Do not hand-write request
+`.yml` files from memory. This covers endpoints registered outside controllers too, such
 as `MapHealthChecks("/health")` in `weather-backend/Hosting/WeatherApiPipeline.cs`.
 
 The same change should regenerate `api.yaml` - the `pre-commit` hook does this

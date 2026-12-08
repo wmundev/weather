@@ -1,0 +1,17 @@
+info:
+  name: Geolocation
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    `GeolocationController` - resolves the calling client's IP address and
+    approximate location.
+
+    Calling these from `localhost` typically yields a loopback address, which the
+    upstream geolocation provider cannot resolve - `/geolocation/location` then
+    returns `400`.
+  type: text/markdown

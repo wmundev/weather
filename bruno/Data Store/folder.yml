@@ -1,0 +1,14 @@
+info:
+  name: Data Store
+  type: folder
+  seq: 15
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    DynamoDB-backed endpoints - `EmailController` and `MusicController`. Both need
+    the DynamoDB tables provisioned (`weather-infra/dynamodb.tf`, or the local
+    container under `database/dynamodb/`).
+  type: text/markdown

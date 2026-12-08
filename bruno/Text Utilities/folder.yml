@@ -1,0 +1,14 @@
+info:
+  name: Text Utilities
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Pure string helpers with no external dependencies - `EnglishWordController`
+    and `StringBase64Controller`. Handy as smoke tests, since they exercise the
+    pipeline without needing DynamoDB, Redis or OpenWeatherMap.
+  type: text/markdown

@@ -61,7 +61,7 @@ Endpoints registered outside controllers count too. `Hosting/WeatherApiPipeline.
 ## Step 2 - Diff against the collection
 
 ```bash
-rg -n "^\s*(get|post|put|patch|delete|head|options):|url:" bruno --glob '*.bru'
+rg -n "^\s*(method|url):" bruno --glob '*.yml' --glob '!environments/**'
 ```
 
 Produce three lists:
@@ -79,40 +79,50 @@ Report all three before changing anything.
 ### Adding a request
 
 Place it in the folder that matches its controller. If no folder fits, create
-one with a `folder.bru` whose `seq` is one higher than the current maximum.
+one with a `folder.yml` whose `seq` is one higher than the current maximum.
 
 Filenames are kebab-case and describe the scenario, not the route
-(`validate-phone-number-invalid.bru`, not `phone-2.bru`).
+(`validate-phone-number-invalid.yml`, not `phone-2.yml`).
 
-Template - keep the block order (`meta`, verb, `params:*`, `headers`, `body:*`,
-`assert`, `vars:*`, `tests`, `docs`):
+The collection uses Bruno's **OpenCollection YAML** format (`opencollection.yml`
+at the root, one `.yml` per request, `folder.yml` per folder,
+`environments/*.yml`). The legacy `.bru` format is gone - do not add `.bru`
+files; the CLI ignores them in a YAML collection.
 
-```
-meta {
+Template - keep the key order (`info`, `http`, `runtime`, `settings`, `docs`):
+
+```yaml
+info:
   name: Human Readable Name
   type: http
   seq: <next free seq in this folder>
-}
 
-get {
-  url: {{baseUrl}}/some/path/:pathParam?queryParam=value
-  body: none
+http:
+  method: GET
+  url: "{{baseUrl}}/some/path/:pathParam?queryParam=value"
+  params:
+    - name: queryParam
+      value: value
+      type: query
+    - name: pathParam
+      value: value
+      type: path
   auth: inherit
-}
 
-params:query {
-  queryParam: value
-}
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
 
-params:path {
-  pathParam: value
-}
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
 
-assert {
-  res.status: eq 200
-}
-
-docs {
+docs: |-
   `GET /some/path/{pathParam}`
 
   What it does, in one or two sentences.
@@ -120,38 +130,67 @@ docs {
   | Param        | Required | Default | Notes |
   | ------------ | -------- | ------- | ----- |
   | `queryParam` | yes      | -       | ...   |
-}
 ```
 
-For a request with a JSON body:
+Quote any scalar YAML would otherwise mistype or misparse: URLs containing
+`{{...}}`, assertion values (`"200"`), numeric-looking param values
+(`"2643743"`), and names containing `: ` (`"London, UK (ID: 2643743)"`).
 
-```
-post {
-  url: {{baseUrl}}/api/thing
-  body: json
+For a request with a JSON body, add `headers` and `body` under `http`:
+
+```yaml
+http:
+  method: POST
+  url: "{{baseUrl}}/api/thing"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "field": "value"
+      }
   auth: inherit
-}
+```
 
-headers {
-  Content-Type: application/json
-}
+Tests go in `runtime.scripts`:
 
-body:json {
-  {
-    "field": "value"
-  }
-}
+```yaml
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("does the thing", function () {
+          expect(res.getBody()).to.have.property("field");
+        });
+```
+
+A new folder's `folder.yml`:
+
+```yaml
+info:
+  name: Folder Name
+  type: folder
+  seq: <next free folder seq>
+
+request:
+  auth: inherit
+
+docs:
+  content: "`SomethingController` - what it covers."
+  type: text/markdown
 ```
 
 ### Removing a request
 
-Delete the `.bru` file. If the folder is now empty, delete the folder and
-renumber the remaining `folder.bru` `seq` values so they stay contiguous.
+Delete the `.yml` file. If the folder is now empty, delete the folder and
+renumber the remaining `folder.yml` `seq` values so they stay contiguous.
 
 ### Updating a drifted request
 
-Change the `url`, `params:*`, and `body:*` blocks together - Bruno keeps the
-query string in the `url` and the `params:query` block in sync, so an edit to
+Change `http.url`, `http.params`, and `http.body` together - Bruno keeps the
+query string in the `url` and the `type: query` params in sync, so an edit to
 one without the other shows up as a phantom diff the next time anyone opens the
 GUI.
 
@@ -161,20 +200,24 @@ Match these; do not invent new ones.
 
 - **`{{baseUrl}}` only.** Never hardcode a host. Environments live in
   `bruno/environments/` (`Local`, `Local HTTPS`, `Docker`).
-- **`auth: inherit`** on every request; the collection sets `auth { mode: none }`.
-- **Path params use `:name`** in the URL plus a `params:path` block, not an
-  inlined literal.
-- **Assert only what is deterministic.** Add `assert { res.status: eq 200 }` when
+- **`auth: inherit`** on every request and folder; the collection sets no auth
+  (`none`).
+- **Path params use `:name`** in the URL plus a `type: path` entry in
+  `http.params`, not an inlined literal.
+- **`settings.encodeUrl: true`** on every request (Bruno's default), so query
+  values such as `+61412345678` are percent-encoded on the wire.
+- **Assert only what is deterministic.** Add a `res.status` `eq` `"200"` assertion when
   the endpoint reliably returns 200 with no external dependency. Omit the assert
   and say why in `docs` when the result depends on a feature flag, a race, an
-  unseeded data store, or the caller's IP - see `Geolocation/get-location.bru`,
-  `Prime Number/check-prime-number.bru`, and `Data Store/get-song-title.bru`.
+  unseeded data store, or the caller's IP - see `Geolocation/get-location.yml`,
+  `Prime Number/check-prime-number.yml`, and `Data Store/get-song-title.yml`.
 - **Cover documented failure modes.** If the action has a
   `[ProducesResponseType(400)]` branch that is easy to trigger, add a sibling
   request asserting it, named `... - Invalid (400)` or `... - Over Limit (400)`.
-- **Chain with variables rather than copy-paste.** Capture with
-  `vars:post-response { name: res.body.field }` and consume as `{{name}}`. See
-  the `Encryption` and `Text Utilities` folders.
+- **Chain with variables rather than copy-paste.** Capture with a
+  `runtime.actions` entry (`type: set-variable`, `phase: after-response`,
+  `selector.expression: res.body.field`, `variable.name: name`) and consume as
+  `{{name}}`. See the `Encryption` and `Text Utilities` folders.
 - **Every request and folder gets a `docs` block.** Include the raw route, a
   parameter table, and any prerequisite (external service, ordering, feature
   flag). Call out side effects and costs explicitly - `Legacy Endpoint` bypasses the cache and
@@ -184,16 +227,16 @@ Match these; do not invent new ones.
 
 There is no offline linter, so check by hand:
 
-- Every `.bru` file has a `meta` block with a `seq` that is unique in its folder.
-- Multiline blocks (`docs`, `tests`, `body:json`, `script:*`) never contain a
-  line that starts with `}` at column 0 - that terminates the block early. Indent
-  inner closing braces by at least two spaces.
-- Query params appear in both the `url` and `params:query`.
+- Every request `.yml` has an `info` block with a `seq` that is unique in its
+  folder.
+- Multiline values (`docs`, `code`, `body.data`) use a `|-` block scalar and
+  are indented consistently under their key.
+- Query params appear in both the `url` and `http.params` (`type: query`).
 
 Then confirm the count lines up:
 
 ```bash
-find bruno -name '*.bru' ! -name 'folder.bru' ! -name 'collection.bru' -not -path '*environments*' | wc -l
+find bruno -name '*.yml' ! -name 'folder.yml' ! -name 'opencollection.yml' -not -path '*environments*' | wc -l
 ```
 
 At the time of writing that is **54 requests across 17 folders**, covering all
@@ -204,12 +247,20 @@ A run against a live API is the real check. Node is managed by fnm, so activate
 it first or `npx` will not be found (see CLAUDE.md):
 
 ```bash
-eval "$(fnm env --shell bash)" && fnm use default && npx --yes @usebruno/cli run bruno --env Local
+eval "$(fnm env --shell bash)" && fnm use default && cd bruno && npx --yes @usebruno/cli@latest run -r --env Local
 ```
 
-The CLI parses every `.bru` file before issuing any request, so even with the
-API stopped a clean parse confirms the syntax - parse errors look different from
-connection errors.
+The CLI must run from inside `bruno/` (the collection root); run from the repo
+root it stops with `You can run only at the root of a collection`. Older CLI
+releases cannot read the YAML format; this was verified with `@usebruno/cli`
+4.4.0.
+
+The CLI parses every `.yml` file before issuing any request and prints
+`Warning: Skipping invalid file ...` for any it cannot parse, so watch for that
+line - a skipped file is silently missing from the run otherwise.
+
+A full run includes `Legacy Endpoint`, which spends OpenWeatherMap quota; when
+the API has a real key configured, run the other folders by name instead.
 
 Expect failures for folders whose backing services (DynamoDB, Redis, ConfigCat,
 OpenWeatherMap) are not configured locally - that is not collection drift.

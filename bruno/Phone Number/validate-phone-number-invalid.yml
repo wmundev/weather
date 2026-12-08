@@ -1,0 +1,34 @@
+info:
+  name: Validate Phone Number - Invalid (400)
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/phone-number/phone?phone=not-a-number"
+  params:
+    - name: phone
+      value: not-a-number
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.errorType
+      operator: eq
+      value: '"NOT_A_NUMBER"'
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  Negative case - an unparseable phone number returns `400` with a
+  `ProblemDetails` body (`title` "Invalid phone number.") whose `errorType`
+  extension names the parser's reason, here `NOT_A_NUMBER`.

@@ -1,0 +1,38 @@
+info:
+  name: List Australian Cities
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/city/all?num=100"
+  params:
+    - name: num
+      value: "100"
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /city/all`
+
+  Returns cities in Australia from the in-memory city list.
+
+  | Param | Required | Default | Notes                              |
+  | ----- | -------- | ------- | ---------------------------------- |
+  | `num` | no       | `100`   | Max cities to return, **1 to 500** |
+
+  A `num` outside 1-500 fails `[Range]` validation and returns `400` with a
+  `ValidationProblemDetails` body, before the city list is read.

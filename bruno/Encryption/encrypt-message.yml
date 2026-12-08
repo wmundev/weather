@@ -1,0 +1,69 @@
+info:
+  name: Encrypt Message
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/encryption/encrypt?message=hello from bruno"
+  params:
+    - name: message
+      value: hello from bruno
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("returns the ciphertext, nonce and key", function () {
+          expect(res.getBody()).to.have.property("encryptedMessage");
+          expect(res.getBody()).to.have.property("nonce");
+          expect(res.getBody()).to.have.property("key");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.encryptedMessage
+        method: jsonq
+      variable:
+        name: encryptedMessage
+        scope: runtime
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.nonce
+        method: jsonq
+      variable:
+        name: nonce
+        scope: runtime
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.key
+        method: jsonq
+      variable:
+        name: key
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /api/encryption/encrypt`
+
+  | Param     | Required | Notes                     |
+  | --------- | -------- | ------------------------- |
+  | `message` | yes      | Plaintext to encrypt      |
+
+  Returns `{ encryptedMessage, nonce, key }`, all Base64 encoded. Those three
+  values are stored as runtime variables for the **Decrypt Message** request.

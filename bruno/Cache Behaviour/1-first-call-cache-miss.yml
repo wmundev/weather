@@ -1,0 +1,48 @@
+info:
+  name: 1. First Call - Cache Miss (Slow)
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/weather/city?cityName=TestCity&countryCode=GB&units=Metric"
+  params:
+    - name: cityName
+      value: TestCity
+      type: query
+    - name: countryCode
+      value: GB
+      type: query
+    - name: units
+      value: Metric
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status code is 200", function () {
+          expect(res.getStatus()).to.equal(200);
+        });
+
+        test("response time suggests an upstream API call (> 300ms)", function () {
+          expect(res.getResponseTime()).to.be.above(300);
+        });
+
+        console.log("Response time: " + res.getResponseTime() + "ms");
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  First call for this query - expect a cache miss and a slower response while
+  the API calls OpenWeatherMap. Server log: `Cache miss - fetching fresh weather data`.

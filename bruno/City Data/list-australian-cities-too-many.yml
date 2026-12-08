@@ -1,0 +1,32 @@
+info:
+  name: List Australian Cities - Over Limit (400)
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/city/all?num=501"
+  params:
+    - name: num
+      value: "501"
+      type: query
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /city/all` with `num` above the 500 ceiling.
+
+  Negative case - expects `400 Bad Request` with a `ValidationProblemDetails`
+  body whose `errors.num` explains the 1-500 range.

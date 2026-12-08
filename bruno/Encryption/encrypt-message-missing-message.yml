@@ -1,0 +1,30 @@
+info:
+  name: Encrypt Message - Missing Message (400)
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/encryption/encrypt"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  `GET /api/encryption/encrypt` without `message`.
+
+  Negative case - `message` is required, so model validation rejects the
+  request with `400` and a `ValidationProblemDetails` body. Sequenced after
+  the round-trip so it cannot disturb the runtime variables the decrypt
+  request relies on.

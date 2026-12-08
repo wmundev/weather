@@ -7,6 +7,11 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  # The runner's /run/user session directory is readable by other users, which makes vstest exit 1
+  # after a fully green run ("test session artifacts were not saved"). Skip that ownership check.
+  VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION: 1
+
 jobs:
   build:
     runs-on: ubuntu-24.04-arm

@@ -1,4 +1,4 @@
-openapi: 3.0.1
+openapi: 3.0.4
 info:
   title: weather_backend
   version: v1
@@ -1854,3 +1854,17 @@ components:
           format: double
           nullable: true
       additionalProperties: false
+tags:
+  - name: Academic
+  - name: City
+  - name: Email
+  - name: Encryption
+  - name: EnglishWord
+  - name: Geolocation
+  - name: LanguageTranslator
+  - name: Music
+  - name: NewFeature
+  - name: PhoneNumber
+  - name: PrimeNumber
+  - name: StringBase64
+  - name: WeatherForecast

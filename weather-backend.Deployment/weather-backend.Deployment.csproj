@@ -5,6 +5,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <RollForward>Major</RollForward>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- As in Directory.Build.props, which skips this project: a newly published vulnerability advisory should
+         show up as a warning, not break the deploy. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
     <Nullable>enable</Nullable>
     <AWSProjectType>DeploymentProject</AWSProjectType>
     <!-- The value "1.10.4+e8f4ad1dc0" is replaced by the project template system. -->

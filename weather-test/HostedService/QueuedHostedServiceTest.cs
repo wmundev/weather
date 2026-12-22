@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using TestShared;
@@ -105,14 +106,23 @@ namespace weather_test.HostedService
         public async Task QueueBackgroundWorkItemAsync_WhenManyThreadsWrite_ShouldDeliverEveryItem()
         {
             var queue = new DefaultBackgroundTaskQueue(1000);
+            var delivered = new HashSet<int>();
 
-            await Task.WhenAll(Repeat(200, _ => Task.Run(async () =>
-                await queue.QueueBackgroundWorkItemAsync(_ => ValueTask.CompletedTask))));
+            await Task.WhenAll(Repeat(200, i => Task.Run(async () =>
+                await queue.QueueBackgroundWorkItemAsync(_ =>
+                {
+                    delivered.Add(i);
+                    return ValueTask.CompletedTask;
+                }))));
 
             for (var i = 0; i < 200; i++)
             {
-                await queue.DequeueAsync(CancellationToken.None);
+                var workItem = await queue.DequeueAsync(CancellationToken.None);
+                await workItem(CancellationToken.None);
             }
+
+            // Distinct items, so one delivered twice in place of another that was lost is caught too.
+            Assert.Equal(200, delivered.Count);
         }
 
         private static Task[] Repeat(int count, Func<int, Task> factory)

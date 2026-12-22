@@ -9,6 +9,7 @@ set -e
 
 cd "$(dirname "$0")/.."
 
+# Also CityList:DownloadUrl in weather-backend/appsettings.Development.json.
 url="https://bulk.openweathermap.org/sample/city.list.json.gz"
 target="weather-backend/Assets/city.list.json"
 

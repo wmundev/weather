@@ -37,8 +37,11 @@ namespace weather_test.Services
             var job = new TestCronJob("* * * * *", new RecordingLogger<TestCronJob>());
 
             // Scheduling used to fall through its own guard into a timer with a non-positive interval.
-            await job.StartAsync(CancellationToken.None);
+            var exception = await Record.ExceptionAsync(() => job.StartAsync(CancellationToken.None));
 
+            Assert.Null(exception);
+            Assert.NotNull(job.ExecuteTask);
+            Assert.False(job.ExecuteTask.IsCompleted);
             await job.StopAsync(CancellationToken.None);
         }
 

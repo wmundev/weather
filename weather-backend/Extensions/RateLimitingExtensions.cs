@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Globalization;
 using System.Linq;
-using System.Net;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -56,10 +55,10 @@ namespace weather_backend.Extensions
                 options.KnownProxies.Clear();
                 foreach (var network in new[]
                          {
-                             new IPNetwork(IPAddress.Parse("10.0.0.0"), 8),
-                             new IPNetwork(IPAddress.Parse("172.16.0.0"), 12),
-                             new IPNetwork(IPAddress.Parse("192.168.0.0"), 16),
-                             new IPNetwork(IPAddress.Parse("127.0.0.0"), 8)
+                             IPNetwork.Parse("10.0.0.0/8"),
+                             IPNetwork.Parse("172.16.0.0/12"),
+                             IPNetwork.Parse("192.168.0.0/16"),
+                             IPNetwork.Parse("127.0.0.0/8")
                          })
                 {
                     options.KnownIPNetworks.Add(network);

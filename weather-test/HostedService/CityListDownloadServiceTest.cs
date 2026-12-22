@@ -18,6 +18,8 @@ namespace weather_test.HostedService
     {
         private const string CityList = """[{"id":1,"name":"Yunta","state":"","country":"AU","coord":{"lon":139.5,"lat":-32.5}}]""";
 
+        private const string DownloadUrl = "https://city-list.test/city.list.json.gz";
+
         private readonly string _directory = Directory.CreateTempSubdirectory("city-list-").FullName;
         private readonly RecordingLogger<CityListDownloadService> _logger = new();
 
@@ -77,14 +79,26 @@ namespace weather_test.HostedService
             Assert.Contains(_logger.Messages, message => message.Contains("Could not download the city list", StringComparison.Ordinal));
         }
 
-        private async Task Run(HttpMessageHandler handler, string? environmentName = null)
+        [Fact]
+        public async Task ExecuteAsync_WhenNoDownloadUrlIsConfigured_ShouldWarnAndNotDownload()
+        {
+            var handler = new StubHandler(HttpStatusCode.OK, Gzip(CityList));
+
+            await Run(handler, downloadUrl: null);
+
+            Assert.Equal(0, handler.Requests);
+            Assert.False(File.Exists(CityListPath));
+            Assert.Contains(_logger.Messages, message => message.Contains("CityList:DownloadUrl is not set", StringComparison.Ordinal));
+        }
+
+        private async Task Run(HttpMessageHandler handler, string? environmentName = null, string? downloadUrl = DownloadUrl)
         {
             var environment = Substitute.For<IHostEnvironment>();
             environment.EnvironmentName.Returns(environmentName ?? Environments.Development);
             var httpClientFactory = Substitute.For<IHttpClientFactory>();
             httpClientFactory.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(handler));
 
-            using var sut = new CityListDownloadService(environment, httpClientFactory, _logger, CityListPath);
+            using var sut = new CityListDownloadService(environment, httpClientFactory, _logger, downloadUrl, CityListPath);
             await sut.StartAsync(CancellationToken.None);
             // Faults if an exception escaped, which would stop the real host.
             await sut.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(10));

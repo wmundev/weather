@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using weather_domain.Entities;
@@ -23,29 +24,30 @@ namespace weather_backend.HostedService
     /// </remarks>
     public sealed class CityListDownloadService : BackgroundService
     {
-        // Also in scripts/download-city-list.sh.
-        private const string CityListUrl = "https://bulk.openweathermap.org/sample/city.list.json.gz";
-
         private readonly string _cityListPath;
+        private readonly string? _downloadUrl;
         private readonly IHostEnvironment _environment;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<CityListDownloadService> _logger;
 
-        public CityListDownloadService(IHostEnvironment environment, IHttpClientFactory httpClientFactory, ILogger<CityListDownloadService> logger)
-            : this(environment, httpClientFactory, logger, CityRepository.DefaultCityListPath)
+        public CityListDownloadService(IHostEnvironment environment, IHttpClientFactory httpClientFactory,
+            ILogger<CityListDownloadService> logger, IConfiguration configuration)
+            : this(environment, httpClientFactory, logger, configuration["CityList:DownloadUrl"], CityRepository.DefaultCityListPath)
         {
         }
 
         /// <param name="environment">The host environment; nothing is downloaded outside Development.</param>
         /// <param name="httpClientFactory">Creates the client for the download.</param>
         /// <param name="logger">The logger.</param>
+        /// <param name="downloadUrl">Where to download the list from; <c>CityList:DownloadUrl</c>.</param>
         /// <param name="cityListPath">Overrides where the list is written, so tests do not touch the real one.</param>
         internal CityListDownloadService(IHostEnvironment environment, IHttpClientFactory httpClientFactory,
-            ILogger<CityListDownloadService> logger, string cityListPath)
+            ILogger<CityListDownloadService> logger, string? downloadUrl, string cityListPath)
         {
             _environment = environment ?? throw new ArgumentNullException(nameof(environment));
             _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _downloadUrl = downloadUrl;
             _cityListPath = Path.GetFullPath(cityListPath ?? throw new ArgumentNullException(nameof(cityListPath)));
         }
 
@@ -56,15 +58,25 @@ namespace weather_backend.HostedService
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(_downloadUrl))
+            {
+                _logger.LogWarning("CityList:DownloadUrl is not set, so the city list is not downloaded and GET /city/all answers 503");
+                return;
+            }
+
             // Next to the target, so the final move is a rename and never leaves half a file under the real name.
             var temporaryPath = _cityListPath + ".tmp";
 
             try
             {
-                _logger.LogInformation("No city list at {Path}, downloading it from {Url}", _cityListPath, CityListUrl);
+                _logger.LogInformation("No city list at {Path}, downloading it from {Url}", _cityListPath, _downloadUrl);
 
-                Directory.CreateDirectory(Path.GetDirectoryName(_cityListPath)!);
-                await DownloadAsync(temporaryPath, stoppingToken);
+                if (Path.GetDirectoryName(_cityListPath) is { } directory)
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                await DownloadAsync(_downloadUrl, temporaryPath, stoppingToken);
                 await CheckAsync(temporaryPath, stoppingToken);
                 File.Move(temporaryPath, _cityListPath, overwrite: true);
 
@@ -82,10 +94,10 @@ namespace weather_backend.HostedService
             }
         }
 
-        private async Task DownloadAsync(string path, CancellationToken cancellationToken)
+        private async Task DownloadAsync(string url, string path, CancellationToken cancellationToken)
         {
             using var client = _httpClientFactory.CreateClient();
-            using var response = await client.GetAsync(CityListUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
 
             await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);

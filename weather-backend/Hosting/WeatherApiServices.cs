@@ -73,12 +73,6 @@ namespace weather_backend.Hosting
         }
 
         /// <summary>
-        /// Address of the DynamoDB container in database/, used when <c>DynamoDb:LocalMode</c> is on and
-        /// <c>DynamoDb:LocalServiceUrl</c> is not set.
-        /// </summary>
-        public const string DefaultDynamoDbLocalServiceUrl = "http://localhost:8000";
-
-        /// <summary>
         /// Background work items that may wait before writers block, when <c>BackgroundTaskQueue:Capacity</c> is not set.
         /// </summary>
         public const int DefaultBackgroundTaskQueueCapacity = 100;
@@ -177,7 +171,14 @@ namespace weather_backend.Hosting
             // configuration overrides cannot change them - tests replace IAmazonDynamoDB instead.
             if (configuration.GetValue("DynamoDb:LocalMode", false))
             {
-                var localServiceUrl = configuration.GetValue("DynamoDb:LocalServiceUrl", DefaultDynamoDbLocalServiceUrl);
+                // appsettings.json carries the container's address. Without one the client would silently talk
+                // to the real AWS, so refuse to start instead.
+                var localServiceUrl = configuration.GetValue<string>("DynamoDb:LocalServiceUrl");
+                if (string.IsNullOrWhiteSpace(localServiceUrl))
+                {
+                    throw new InvalidOperationException("DynamoDb:LocalServiceUrl is required when DynamoDb:LocalMode is on");
+                }
+
                 services.AddAWSService<IAmazonDynamoDB>(new AWSOptions { DefaultClientConfig = { ServiceURL = localServiceUrl } });
             }
             else

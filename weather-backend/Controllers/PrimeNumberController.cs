@@ -50,7 +50,9 @@ namespace weather_backend.Controllers
         /// <returns>
         /// An <see cref="IActionResult"/> containing the maximum value found in the list.
         /// </returns>
+        /// <response code="200">Returns the maximum value.</response>
         [HttpGet("haha")]
+        [ProducesResponseType(typeof(int), 200)]
         public IActionResult FastestIteratingOverList()
         {
             return Ok(_primeNumberService.FindMaxOfSeededRandomList());

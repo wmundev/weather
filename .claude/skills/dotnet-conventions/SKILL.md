@@ -110,10 +110,9 @@ Routing in this repo is deliberately mixed, so choose rather than copy:
   `Controller` suffix. `LanguageTranslatorController` → `/api/LanguageTranslator`,
   and that casing is what clients must send.
 - **A method-level route with a leading `/` is absolute** and discards the class
-  prefix entirely. `WeatherForecastController` and `AcademicController` have no
-  class-level route at all - every action carries an absolute one (`/weather/*`,
-  `/academic`). Adding a class-level route there would change nothing, and a
-  relative method route would then pick it up.
+  prefix entirely. `AcademicController` has no class-level route at all - its
+  action carries an absolute one (`/academic`). Adding a class-level route there
+  would change nothing, and a relative method route would then pick it up.
 
 Prefer an explicit literal class-level route with relative method routes for new
 work. Reserve absolute method routes for holding an existing public URL stable.

@@ -65,8 +65,8 @@ dotnet test Weather.API.IntegrationTests --configuration Release
 ```
 
 CI passes the UAT ConfigCat key as `ConfigCat__Key` (from the
-`CONFIG_CAT_SDK_KEY_UAT` secret) and configures AWS credentials, but neither is
-needed for a green run. The `api.yaml` check after them
+`CONFIG_CAT_SDK_KEY_UAT` secret), but it is not needed for a green run, and
+configures no AWS credentials. The `api.yaml` check after them
 (`scripts/generate-openapi-docs.sh`) likewise only needs a non-empty
 `ConfigCat:Key`.
 

@@ -58,18 +58,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.x
 
+      # No AWS credentials on purpose: the tests substitute every AWS client they reach.
       # The host reads ConfigCat__Key as ConfigCat:Key, overriding the placeholder in the tracked
       # appsettings files, so CI no longer rewrites them. CI uses the UAT key; deploy uses the prod one.
       - name: Run integration tests

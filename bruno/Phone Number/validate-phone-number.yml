@@ -17,6 +17,9 @@ runtime:
     - expression: res.status
       operator: eq
       value: "200"
+    - expression: res.body.countryCode
+      operator: eq
+      value: "61"
 
 settings:
   encodeUrl: true
@@ -32,6 +35,7 @@ docs: |-
   | ------- | -------- | -------------------------------------------- |
   | `phone` | yes      | Phone number, E.164 format works best        |
 
-  Returns a `ValidatePhoneNumberModel` on success, or `400` with a
+  Returns a `ValidatePhoneNumberModel` on success (`countryCode` is the
+  international calling code, here `61`), or `400` with a
   `ProblemDetails` body when the number cannot be parsed - its `errorType`
   extension carries the parser's reason (`NOT_A_NUMBER`, `TOO_LONG`, ...).

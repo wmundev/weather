@@ -39,7 +39,7 @@ namespace Weather.API.IntegrationTests.Controllers
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var deserialisedJsonResponse = JsonSerializer.Deserialize<ValidatePhoneNumberModel>(await response.Content.ReadAsStringAsync(), Constants.CamelCaseJsonOptions);
             Assert.NotNull(deserialisedJsonResponse);
-            Assert.Equal(PhoneNumber.Types.CountryCodeSource.UNSPECIFIED, deserialisedJsonResponse.CountryCode);
+            Assert.Equal(61, deserialisedJsonResponse.CountryCode);
             Assert.Equal(PhoneNumberType.MOBILE, deserialisedJsonResponse.NumberType);
             Assert.True(deserialisedJsonResponse.PossibleNumber);
         }

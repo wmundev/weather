@@ -1558,15 +1558,6 @@ components:
           type: number
           format: double
       additionalProperties: false
-    CountryCodeSource:
-      enum:
-        - 0
-        - 1
-        - 5
-        - 10
-        - 20
-      type: integer
-      format: int32
     DecryptMessageRequest:
       required:
         - key
@@ -1716,7 +1707,8 @@ components:
       type: object
       properties:
         countryCode:
-          $ref: '#/components/schemas/CountryCodeSource'
+          type: integer
+          format: int32
         possibleNumber:
           type: boolean
         numberType:

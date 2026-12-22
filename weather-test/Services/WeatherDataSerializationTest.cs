@@ -47,6 +47,18 @@ namespace weather_test.Services
         }
 
         [Fact]
+        public void Deserialize_WhenTheLocationIsInNoCountry_ShouldLeaveCountryNull()
+        {
+            // OpenWeatherMap leaves sys.country out for coordinates in open ocean.
+            var json = FullUpstreamResponse.Replace("\"country\":\"AU\",", "");
+
+            var weatherData = JsonSerializer.Deserialize<WeatherData>(json, JsonSerializerOptions.Default);
+
+            Assert.NotNull(weatherData);
+            Assert.Null(weatherData.Sys.Country);
+        }
+
+        [Fact]
         public void Deserialize_WhenTimestampsExceedInt32_ShouldRoundTripThemUnchanged()
         {
             var json = FullUpstreamResponse

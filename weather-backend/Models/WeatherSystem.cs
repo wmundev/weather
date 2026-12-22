@@ -6,7 +6,10 @@ namespace weather_backend.Models
     {
         [JsonPropertyName("type")] public int Type { get; set; }
         [JsonPropertyName("id")] public int Id { get; set; }
-        [JsonPropertyName("country")] public required string Country { get; set; }
+
+        /// <summary>Null for a location outside any country, such as open ocean: OpenWeatherMap leaves the field out.</summary>
+        [JsonPropertyName("country")] public string? Country { get; set; }
+
         [JsonPropertyName("sunrise")] public required long Sunrise { get; set; }
         [JsonPropertyName("sunset")] public required long Sunset { get; set; }
     }

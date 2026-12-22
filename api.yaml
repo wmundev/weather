@@ -1824,7 +1824,6 @@ components:
       additionalProperties: false
     WeatherSystem:
       required:
-        - country
         - sunrise
         - sunset
       type: object

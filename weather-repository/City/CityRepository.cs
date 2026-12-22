@@ -8,26 +8,39 @@ namespace weather_repository.City
 {
     public class CityRepository : ICityRepository
     {
-        private const string CityListPath = "Assets/city.list.json";
+        private const string DefaultCityListPath = "Assets/city.list.json";
 
-        private readonly Lazy<IReadOnlyList<weather_domain.Entities.City>> _allCities;
+        private readonly Lock _allCitiesLock = new();
+        private readonly string _cityListPath;
         private readonly IDynamoDBContext _dynamoDbContext;
         private readonly ILogger<CityRepository> _logger;
 
+        private IReadOnlyList<weather_domain.Entities.City>? _allCities;
+
         public CityRepository(IDynamoDBContext amazonDynamoDbClient, ILogger<CityRepository> logger)
+            : this(amazonDynamoDbClient, logger, DefaultCityListPath)
+        {
+        }
+
+        /// <param name="amazonDynamoDbClient">The DynamoDB context for the stored cities.</param>
+        /// <param name="logger">The logger.</param>
+        /// <param name="cityListPath">Overrides where the dataset is read from, so tests can supply their own.</param>
+        internal CityRepository(IDynamoDBContext amazonDynamoDbClient, ILogger<CityRepository> logger, string cityListPath)
         {
             _dynamoDbContext = amazonDynamoDbClient ?? throw new ArgumentNullException(nameof(amazonDynamoDbClient));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-
-            // The city dataset is a ~40 MB file. This repository is a singleton, so it is parsed once
-            // for the lifetime of the process instead of once per request.
-            _allCities = new Lazy<IReadOnlyList<weather_domain.Entities.City>>(
-                LoadAllCities, LazyThreadSafetyMode.ExecutionAndPublication);
+            _cityListPath = cityListPath ?? throw new ArgumentNullException(nameof(cityListPath));
         }
 
         public IEnumerable<weather_domain.Entities.City> GetAllCitiesFromJsonFile()
         {
-            return _allCities.Value;
+            // The city dataset is a ~40 MB file. This repository is a singleton, so it is parsed once for the
+            // lifetime of the process instead of once per request. A failed load is not kept, unlike with
+            // Lazy<T>, so the next call tries again.
+            lock (_allCitiesLock)
+            {
+                return _allCities ??= LoadAllCities();
+            }
         }
 
         public async Task<DynamoDbCity?> GetCity(string name, CancellationToken cancellationToken = default)
@@ -59,34 +72,25 @@ namespace weather_repository.City
 
         private IReadOnlyList<weather_domain.Entities.City> LoadAllCities()
         {
-            var fullPath = Path.GetFullPath(CityListPath);
+            var fullPath = Path.GetFullPath(_cityListPath);
 
             try
             {
                 // Streamed rather than read into a string first: materialising the whole file put a
                 // ~40 MB string on the large object heap on every call.
-                using var stream = File.OpenRead(CityListPath);
-                var allCities = JsonSerializer.Deserialize<weather_domain.Entities.City[]>(stream);
-
-                if (allCities is null)
-                {
-                    _logger.LogError("City dataset at {Path} deserialized to null", fullPath);
-                    return Array.Empty<weather_domain.Entities.City>();
-                }
+                using var stream = File.OpenRead(fullPath);
+                var allCities = JsonSerializer.Deserialize<weather_domain.Entities.City[]>(stream)
+                                ?? throw new JsonException("The document is null.");
 
                 _logger.LogInformation("Loaded {CityCount} cities from {Path}", allCities.Length, fullPath);
                 return allCities;
             }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            // Thrown, not swallowed: returning an empty list made a deployment without the file look like a
+            // successful answer of "no cities".
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
             {
-                _logger.LogError(exception, "Could not read the city dataset at {Path}. City listing endpoints will return no results", fullPath);
+                throw new CityDatasetUnavailableException(fullPath, exception);
             }
-            catch (JsonException exception)
-            {
-                _logger.LogError(exception, "The city dataset at {Path} is not valid JSON. City listing endpoints will return no results", fullPath);
-            }
-
-            return Array.Empty<weather_domain.Entities.City>();
         }
     }
 }

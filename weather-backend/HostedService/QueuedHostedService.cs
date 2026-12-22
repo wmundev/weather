@@ -62,9 +62,24 @@ namespace weather_backend.HostedService
         {
             _logger.LogInformation("{ServiceName} is stopping", nameof(QueuedHostedService));
 
-            await _taskQueue.CompletionAsync();
+            _taskQueue.Complete();
 
-            _logger.LogInformation("All queued work items flushed after {CompletedCount} completed", count);
+            // Wait for the loop itself, not for the queue to be empty: an empty queue only means the last item
+            // was handed out, not that it finished. stoppingToken is the host's shutdown timeout, after which
+            // base.StopAsync cancels whatever is still running.
+            if (ExecuteTask is { } processing)
+            {
+                await processing.WaitAsync(stoppingToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+                if (processing.IsCompleted)
+                {
+                    _logger.LogInformation("All queued work items flushed after {CompletedCount} completed", count);
+                }
+                else
+                {
+                    _logger.LogWarning("Shutdown timed out after {CompletedCount} work items completed; cancelling the rest", count);
+                }
+            }
 
             await base.StopAsync(stoppingToken);
         }

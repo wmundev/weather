@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon.DynamoDBv2;
@@ -32,6 +33,47 @@ namespace weather_test.Services
                 Country = "AU",
                 Coordinate = new DynamoDbCoordinate { Latitude = -37.813999, Longitude = 144.963318 }
             };
+        }
+
+        [Fact]
+        public void GetAllCitiesFromJsonFile_WhenTheFileIsMissing_ShouldThrowAndLoadItOnceItExists()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"city-list-{Guid.NewGuid():N}.json");
+            var sut = new CityRepository(_dynamoDbContext, _logger, path);
+
+            Assert.Throws<CityDatasetUnavailableException>(() => sut.GetAllCitiesFromJsonFile());
+
+            try
+            {
+                File.WriteAllText(path, """[{"id":1,"name":"Yunta","state":"","country":"AU","coord":{"lon":139.5,"lat":-32.5}}]""");
+
+                Assert.Equal("Yunta", Assert.Single(sut.GetAllCitiesFromJsonFile()).Name);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Theory]
+        [InlineData("null")]
+        [InlineData("<html>")]
+        [InlineData("""[{"id":1}]""")]
+        public void GetAllCitiesFromJsonFile_WhenTheFileIsNotACityList_ShouldThrow(string content)
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"city-list-{Guid.NewGuid():N}.json");
+            File.WriteAllText(path, content);
+
+            try
+            {
+                var sut = new CityRepository(_dynamoDbContext, _logger, path);
+
+                Assert.Throws<CityDatasetUnavailableException>(() => sut.GetAllCitiesFromJsonFile());
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
 
         [Fact]

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using weather_backend.ActionFilter;
@@ -21,15 +19,14 @@ namespace weather_backend.Controllers
         }
 
         /// <summary>
-        /// Retrieves the email code entity from the database.
+        /// Returns a fixed placeholder email code.
         /// </summary>
         /// <remarks>
-        /// Requires the <c>X-Api-Key</c> header: the entity carries a code and an email address, so it must not
-        /// be readable by anyone who finds the URL.
+        /// Requires the <c>X-Api-Key</c> header. The value is only a placeholder for now, but a real one carries a
+        /// code and an email address, so the endpoint stays closed to anyone who finds the URL.
         /// </remarks>
-        /// <param name="cancellationToken">Cancelled when the caller disconnects.</param>
-        /// <returns>The <see cref="EmailCodeResponse"/> retrieved from the database.</returns>
-        /// <response code="200">Returns the stored email code.</response>
+        /// <returns>The placeholder <see cref="EmailCodeResponse"/>.</returns>
+        /// <response code="200">Returns the placeholder email code.</response>
         /// <response code="401">If the X-Api-Key header is missing or wrong.</response>
         /// <response code="503">If no API key is configured for this endpoint.</response>
         [HttpGet]
@@ -38,10 +35,9 @@ namespace weather_backend.Controllers
         [ProducesResponseType(typeof(EmailCodeResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
-        public async Task<ActionResult<EmailCodeResponse>> GetEmailCode(CancellationToken cancellationToken)
+        public ActionResult<EmailCodeResponse> GetEmailCode()
         {
-            // A missing item stays a null body, as before: MVC answers that with 204.
-            return Ok(await _emailCodeService.GetEmailCodeAsync(cancellationToken));
+            return Ok(_emailCodeService.GetEmailCode());
         }
     }
 }

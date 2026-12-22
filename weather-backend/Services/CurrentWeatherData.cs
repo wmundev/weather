@@ -17,6 +17,10 @@ namespace weather_backend.Services
     public class CurrentWeatherData : ICurrentWeatherData
     {
         private const string BaseUrl = "https://api.openweathermap.org/data/2.5/weather";
+
+        // OpenWeatherMap only searches by state within the US.
+        private const string StateCodeCountry = "US";
+
         private readonly HttpClient _httpClient;
         private readonly ILogger<CurrentWeatherData> _logger;
         private readonly ISecretService _secretService;
@@ -63,11 +67,13 @@ namespace weather_backend.Services
         /// </summary>
         public Task<WeatherData> GetCurrentWeatherDataByCityName(CityNameWeatherRequestDto request, CancellationToken cancellationToken = default)
         {
-            // Build query string: cityName or cityName,countryCode or cityName,stateCode,countryCode
+            // Build query string: cityName or cityName,countryCode or cityName,stateCode,countryCode. A state
+            // cannot be sent without a country, so one given alone implies the US rather than being dropped.
             var queryValue = request.CityName;
-            if (!string.IsNullOrEmpty(request.StateCode) && !string.IsNullOrEmpty(request.CountryCode))
+            if (!string.IsNullOrEmpty(request.StateCode))
             {
-                queryValue = $"{request.CityName},{request.StateCode},{request.CountryCode}";
+                var countryCode = string.IsNullOrEmpty(request.CountryCode) ? StateCodeCountry : request.CountryCode;
+                queryValue = $"{request.CityName},{request.StateCode},{countryCode}";
             }
             else if (!string.IsNullOrEmpty(request.CountryCode))
             {

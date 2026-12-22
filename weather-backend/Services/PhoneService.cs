@@ -18,10 +18,10 @@ namespace weather_backend.Services
             var phoneNumberUtil = _phoneNumberUtil;
             var phoneNumber = phoneNumberUtil.Parse(phone, "AU");
 
-            var countryCode = phoneNumber.CountryCodeSource;
+            var countryCode = phoneNumber.CountryCode;
             var possibleNumber = phoneNumberUtil.IsPossibleNumber(phoneNumber);
             var numberType = phoneNumberUtil.GetNumberType(phoneNumber);
-            return new ValidatePhoneNumberModel {CountryCode = countryCode, PossibleNumber = possibleNumber, NumberType = numberType};
+            return new ValidatePhoneNumberModel { CountryCode = countryCode, PossibleNumber = possibleNumber, NumberType = numberType };
         }
     }
 }

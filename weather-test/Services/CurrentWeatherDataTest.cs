@@ -163,6 +163,21 @@ namespace weather_test.Services
                 sut.GetCurrentWeatherDataByCityId(new CityIdWeatherRequestDto { CityId = 7839805 }));
         }
 
+        [Theory]
+        [InlineData(null, null, "q=Springfield&")]
+        [InlineData(null, "US", "q=Springfield%2cUS&")]
+        [InlineData("IL", "US", "q=Springfield%2cIL%2cUS&")]
+        [InlineData("IL", null, "q=Springfield%2cIL%2cUS&")]
+        [InlineData("IL", "", "q=Springfield%2cIL%2cUS&")]
+        public async Task GetCurrentWeatherDataByCityName_WhenNarrowed_ShouldSendTheStateWithACountry(string? stateCode, string? countryCode, string expected)
+        {
+            var (sut, handler, _) = CreateSut();
+
+            await sut.GetCurrentWeatherDataByCityName(new CityNameWeatherRequestDto { CityName = "Springfield", StateCode = stateCode, CountryCode = countryCode });
+
+            Assert.Contains(expected, handler.LastRequest.Query, StringComparison.OrdinalIgnoreCase);
+        }
+
         [Fact]
         public async Task GetCurrentWeatherDataByZipCode_WhenCalled_ShouldSendZipAndCountry()
         {

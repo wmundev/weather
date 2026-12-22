@@ -22,9 +22,7 @@ registered in `AddWeatherApi` (`weather-backend/Hosting/WeatherApiServices.cs`).
 
 Controllers reach data through a service, not a repository. Repositories are
 purpose-named, one per store, each with its own interface file:
-`weather-repository/City/` (`ICityRepository`), `EmailCode/`
-(`IEmailCodeRepository`), `Music/` (`IMusicRepository`). `MusicController` is the
-one deliberate exception - a demo of cancelling its own load.
+`weather-repository/City/` (`ICityRepository`).
 
 ## Dependency injection
 

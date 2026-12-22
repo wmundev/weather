@@ -46,14 +46,15 @@ namespace TestShared
                 }
             }
         }
+    }
 
-        private sealed class NullScope : IDisposable
+    /// <summary>Outside the generic logger so that every closed logger type shares the one instance.</summary>
+    file sealed class NullScope : IDisposable
+    {
+        public static readonly NullScope Instance = new();
+
+        public void Dispose()
         {
-            public static readonly NullScope Instance = new();
-
-            public void Dispose()
-            {
-            }
         }
     }
 }

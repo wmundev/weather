@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,7 +10,10 @@ namespace weather_backend.Services
 {
     public class GeolocationService : IGeolocationService
     {
-        // Plain HTTP on purpose: ip-api.com's free tier does not serve HTTPS.
+        [SuppressMessage("Minor Vulnerability", "S5332:Using clear-text protocols is security-sensitive",
+            Justification = "ip-api.com's free tier does not serve HTTPS. Only the caller's IP address is sent, and no credentials.")]
+        [SuppressMessage("Minor Code Smell", "S1075:URIs should not be hardcoded",
+            Justification = "The endpoint passes this provider's response body through, so another address would change the API.")]
         private const string BaseUrl = "http://ip-api.com/json";
         private readonly HttpClient _httpClient;
         private readonly IHttpContextAccessor _httpContextAccessor;

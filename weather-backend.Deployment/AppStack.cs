@@ -15,8 +15,8 @@ namespace weather_backend.Deployment
     public class AppStack : Stack
     {
         private readonly Configuration _configuration;
-        private string _accountId;
-        private string _region;
+        private readonly string _accountId;
+        private readonly string _region;
 
         internal AppStack(Construct scope, IDeployToolStackProps<Configuration> props)
             : base(scope, props.StackName, props)
@@ -60,143 +60,147 @@ namespace weather_backend.Deployment
             //     }
             // }
 
-            if (string.Equals(evnt.ResourceLogicalName, nameof(evnt.Construct.BeanstalkEnvironment)))
+            if (string.Equals(evnt.ResourceLogicalName, nameof(evnt.Construct.BeanstalkEnvironment)) && evnt.Props is CfnEnvironmentProps environmentProps)
             {
-                if (evnt.Props is CfnEnvironmentProps props)
+                CustomizeBeanstalkEnvironment(environmentProps);
+            }
+            else if (string.Equals(evnt.ResourceLogicalName, nameof(evnt.Construct.BeanstalkServiceRole)) && evnt.Props is RoleProps serviceRoleProps)
+            {
+                CustomizeBeanstalkServiceRole(serviceRoleProps);
+            }
+            else if (string.Equals(evnt.ResourceLogicalName, nameof(evnt.Construct.AppIAMRole)) && evnt.Props is RoleProps appRoleProps)
+            {
+                CustomizeAppIamRole(appRoleProps);
+            }
+        }
+
+        private static void CustomizeBeanstalkEnvironment(CfnEnvironmentProps props)
+        {
+            var optionSettingsArray = props.OptionSettings as CfnEnvironment.OptionSettingProperty[];
+            var optionList = optionSettingsArray?.ToList() ?? [];
+
+            optionList.RemoveAll(o => o.Namespace == "aws:ec2:instances" && o.OptionName == "EnableSpot");
+
+            optionList.Add(new CfnEnvironment.OptionSettingProperty
+            {
+                Namespace = "aws:ec2:instances",
+                OptionName = "EnableSpot",
+                Value = "true"
+            });
+
+            // GET /api/email/code is gated by an API key the app reads from EmailCode:ApiKey. The deploy
+            // workflow passes it from the EMAIL_CODE_API_KEY GitHub Actions secret; this process inherits
+            // that environment and sets it on the Beanstalk environment, where ASP.NET Core reads
+            // EmailCode__ApiKey as EmailCode:ApiKey. Without it the endpoint fails closed with a 503.
+            var emailCodeApiKey = System.Environment.GetEnvironmentVariable("EMAIL_CODE_API_KEY");
+            if (string.IsNullOrWhiteSpace(emailCodeApiKey))
+            {
+                System.Console.WriteLine("EMAIL_CODE_API_KEY is not set; GET /api/email/code will answer 503.");
+            }
+            else
+            {
+                optionList.RemoveAll(o => o.Namespace == "aws:elasticbeanstalk:application:environment" && o.OptionName == "EmailCode__ApiKey");
+                optionList.Add(new CfnEnvironment.OptionSettingProperty
                 {
-                    var optionSettingsArray = props.OptionSettings as CfnEnvironment.OptionSettingProperty[];
-                    var optionList = optionSettingsArray?.ToList() ?? [];
-
-                    optionList.RemoveAll(o => o.Namespace == "aws:ec2:instances" && o.OptionName == "EnableSpot");
-
-                    optionList.Add(new CfnEnvironment.OptionSettingProperty
-                    {
-                        Namespace = "aws:ec2:instances",
-                        OptionName = "EnableSpot",
-                        Value = "true"
-                    });
-
-                    // GET /api/email/code is gated by an API key the app reads from EmailCode:ApiKey. The deploy
-                    // workflow passes it from the EMAIL_CODE_API_KEY GitHub Actions secret; this process inherits
-                    // that environment and sets it on the Beanstalk environment, where ASP.NET Core reads
-                    // EmailCode__ApiKey as EmailCode:ApiKey. Without it the endpoint fails closed with a 503.
-                    var emailCodeApiKey = System.Environment.GetEnvironmentVariable("EMAIL_CODE_API_KEY");
-                    if (string.IsNullOrWhiteSpace(emailCodeApiKey))
-                    {
-                        System.Console.WriteLine("EMAIL_CODE_API_KEY is not set; GET /api/email/code will answer 503.");
-                    }
-                    else
-                    {
-                        optionList.RemoveAll(o => o.Namespace == "aws:elasticbeanstalk:application:environment" && o.OptionName == "EmailCode__ApiKey");
-                        optionList.Add(new CfnEnvironment.OptionSettingProperty
-                        {
-                            Namespace = "aws:elasticbeanstalk:application:environment",
-                            OptionName = "EmailCode__ApiKey",
-                            Value = emailCodeApiKey
-                        });
-                    }
-
-                    props.OptionSettings = optionList.ToArray();
-                }
+                    Namespace = "aws:elasticbeanstalk:application:environment",
+                    OptionName = "EmailCode__ApiKey",
+                    Value = emailCodeApiKey
+                });
             }
 
-            if (string.Equals(evnt.ResourceLogicalName, nameof(evnt.Construct.BeanstalkServiceRole)))
-            {
-                if (evnt.Props is RoleProps props)
-                {
-                    // Add EC2 tagging permissions required for Elastic Beanstalk to create and tag resources like Elastic IPs
-                    const string ec2TaggingInlinePolicyName = "weather-backend-eb-ec2-tagging";
-                    var ec2TaggingInlinePolicy = new PolicyDocument(new PolicyDocumentProps 
-                    { 
-                        Statements = new[] 
-                        { 
-                            new PolicyStatement(new PolicyStatementProps 
-                            { 
-                                Actions = new[] 
-                                { 
-                                    "ec2:CreateTags",
-                                    "ec2:DeleteTags"
-                                }, 
-                                Resources = new[] 
-                                { 
-                                    "arn:aws:ec2:*:*:elastic-ip/*",
-                                    "arn:aws:ec2:*:*:instance/*",
-                                    "arn:aws:ec2:*:*:volume/*",
-                                    "arn:aws:ec2:*:*:snapshot/*",
-                                    "arn:aws:ec2:*:*:network-interface/*",
-                                    "arn:aws:ec2:*:*:security-group/*"
-                                } 
-                            }) 
-                        } 
-                    });
+            props.OptionSettings = optionList.ToArray();
+        }
 
-                    if (props.InlinePolicies != null)
-                    {
-                        props.InlinePolicies.Add(ec2TaggingInlinePolicyName, ec2TaggingInlinePolicy);
-                    }
-                    else
-                    {
-                        props.InlinePolicies = new Dictionary<string, PolicyDocument> { { ec2TaggingInlinePolicyName, ec2TaggingInlinePolicy } };
-                    }
-                }
+        private static void CustomizeBeanstalkServiceRole(RoleProps props)
+        {
+            // Add EC2 tagging permissions required for Elastic Beanstalk to create and tag resources like Elastic IPs
+            const string ec2TaggingInlinePolicyName = "weather-backend-eb-ec2-tagging";
+            var ec2TaggingInlinePolicy = new PolicyDocument(new PolicyDocumentProps 
+            { 
+                Statements = new[] 
+                { 
+                    new PolicyStatement(new PolicyStatementProps 
+                    { 
+                        Actions = new[] 
+                        { 
+                            "ec2:CreateTags",
+                            "ec2:DeleteTags"
+                        }, 
+                        Resources = new[] 
+                        { 
+                            "arn:aws:ec2:*:*:elastic-ip/*",
+                            "arn:aws:ec2:*:*:instance/*",
+                            "arn:aws:ec2:*:*:volume/*",
+                            "arn:aws:ec2:*:*:snapshot/*",
+                            "arn:aws:ec2:*:*:network-interface/*",
+                            "arn:aws:ec2:*:*:security-group/*"
+                        } 
+                    }) 
+                } 
+            });
+
+            if (props.InlinePolicies != null)
+            {
+                props.InlinePolicies.Add(ec2TaggingInlinePolicyName, ec2TaggingInlinePolicy);
             }
-
-            if (string.Equals(evnt.ResourceLogicalName, nameof(evnt.Construct.AppIAMRole)))
+            else
             {
-                if (evnt.Props is RoleProps props)
-                {
-                    // DynamoDB weather table access policy
-                    const string dynamoDbInlinePolicyName = "weather-backend-app-dynamodb-weather-table";
-                    var dynamoDbInlinePolicy = new PolicyDocument(new PolicyDocumentProps 
+                props.InlinePolicies = new Dictionary<string, PolicyDocument> { { ec2TaggingInlinePolicyName, ec2TaggingInlinePolicy } };
+            }
+        }
+
+        private void CustomizeAppIamRole(RoleProps props)
+        {
+            // DynamoDB weather table access policy
+            const string dynamoDbInlinePolicyName = "weather-backend-app-dynamodb-weather-table";
+            var dynamoDbInlinePolicy = new PolicyDocument(new PolicyDocumentProps 
+            { 
+                Statements = new[] 
+                { 
+                    new PolicyStatement(new PolicyStatementProps 
                     { 
-                        Statements = new[] 
+                        Actions = new[] 
                         { 
-                            new PolicyStatement(new PolicyStatementProps 
-                            { 
-                                Actions = new[] 
-                                { 
-                                    "dynamodb:DescribeTable",
-                                    "dynamodb:GetItem",
-                                    "dynamodb:PutItem",
-                                    "dynamodb:UpdateItem",
-                                    "dynamodb:DeleteItem",
-                                    "dynamodb:Query",
-                                    "dynamodb:Scan"
-                                }, 
-                                Resources = new[] 
-                                { 
-                                    $"arn:aws:dynamodb:{_region}:{_accountId}:table/weather"
-                                } 
-                            }) 
+                            "dynamodb:DescribeTable",
+                            "dynamodb:GetItem",
+                            "dynamodb:PutItem",
+                            "dynamodb:UpdateItem",
+                            "dynamodb:DeleteItem",
+                            "dynamodb:Query",
+                            "dynamodb:Scan"
+                        }, 
+                        Resources = new[] 
+                        { 
+                            $"arn:aws:dynamodb:{_region}:{_accountId}:table/weather"
                         } 
-                    });
+                    }) 
+                } 
+            });
 
-                    const string parameterStoreInlinePolicyName = "weather-backend-app-parameter-store";
-                    var parameterStoreInlinePolicy = new PolicyDocument(new PolicyDocumentProps
-                    {
-                        Statements = new[]
-                        {
-                            new PolicyStatement(
-                                new PolicyStatementProps { Actions = new[] { "ssm:DescribeParameters" }, Resources = new[] { "*" } }), 
-                            new PolicyStatement(
-                                new PolicyStatementProps { Actions = new[] { "ssm:GetParameter" }, Resources = new[] { $"arn:aws:ssm:{_region}:{_accountId}:parameter/weather_secrets" } })
-                        }
-                    });
-
-                    if (props.InlinePolicies != null)
-                    {
-                        props.InlinePolicies.Add(dynamoDbInlinePolicyName, dynamoDbInlinePolicy);
-                        props.InlinePolicies.Add(parameterStoreInlinePolicyName, parameterStoreInlinePolicy);
-                    }
-                    else
-                    {
-                        props.InlinePolicies = new Dictionary<string, PolicyDocument> 
-                        { 
-                            { dynamoDbInlinePolicyName, dynamoDbInlinePolicy },
-                            { parameterStoreInlinePolicyName, parameterStoreInlinePolicy } 
-                        };
-                    }
+            const string parameterStoreInlinePolicyName = "weather-backend-app-parameter-store";
+            var parameterStoreInlinePolicy = new PolicyDocument(new PolicyDocumentProps
+            {
+                Statements = new[]
+                {
+                    new PolicyStatement(
+                        new PolicyStatementProps { Actions = new[] { "ssm:DescribeParameters" }, Resources = new[] { "*" } }), 
+                    new PolicyStatement(
+                        new PolicyStatementProps { Actions = new[] { "ssm:GetParameter" }, Resources = new[] { $"arn:aws:ssm:{_region}:{_accountId}:parameter/weather_secrets" } })
                 }
+            });
+
+            if (props.InlinePolicies != null)
+            {
+                props.InlinePolicies.Add(dynamoDbInlinePolicyName, dynamoDbInlinePolicy);
+                props.InlinePolicies.Add(parameterStoreInlinePolicyName, parameterStoreInlinePolicy);
+            }
+            else
+            {
+                props.InlinePolicies = new Dictionary<string, PolicyDocument> 
+                { 
+                    { dynamoDbInlinePolicyName, dynamoDbInlinePolicy },
+                    { parameterStoreInlinePolicyName, parameterStoreInlinePolicy } 
+                };
             }
         }
     }

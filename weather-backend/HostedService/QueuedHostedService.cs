@@ -42,9 +42,9 @@ namespace weather_backend.HostedService
                     count += 1;
                     _logger.LogDebug("Completed background work item {CompletedCount}", count);
                 }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                catch (OperationCanceledException ex) when (stoppingToken.IsCancellationRequested)
                 {
-                    _logger.LogInformation("Background queue processing cancelled during shutdown");
+                    _logger.LogInformation(ex, "Background queue processing cancelled during shutdown");
                 }
                 catch (ChannelClosedException)
                 {

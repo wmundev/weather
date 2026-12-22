@@ -21,6 +21,7 @@ using weather_backend.Services.Interfaces;
 namespace weather_backend.Controllers
 {
     [ApiController]
+    [Route("weather")]
     public class WeatherForecastController : ControllerBase
     {
         private readonly ICurrentWeatherData _currentWeatherData;
@@ -45,7 +46,6 @@ namespace weather_backend.Controllers
         /// <response code="429">If the caller has exceeded the stricter limit this endpoint carries.</response>
         [HttpGet]
         [ProducesResponseType(typeof(WeatherData), StatusCodes.Status200OK)]
-        [Route("/weather")]
         // Alone among the weather routes this one bypasses the one-hour cache, so every call spends
         // OpenWeatherMap quota. It gets the tighter bucket rather than the general one.
         [EnableRateLimiting(RateLimitingExtensions.UncachedPolicy)]
@@ -69,7 +69,7 @@ namespace weather_backend.Controllers
         /// <response code="503">If the upstream weather provider is unavailable or the circuit breaker is open</response>
         /// <response code="502">If the upstream weather provider returned an error other than not found</response>
         [HttpGet]
-        [Route("/weather/coordinates")]
+        [Route("coordinates")]
         [ProducesResponseType(typeof(WeatherData), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -107,7 +107,7 @@ namespace weather_backend.Controllers
         /// <response code="503">If the upstream weather provider is unavailable or the circuit breaker is open</response>
         /// <response code="502">If the upstream weather provider returned an error other than not found</response>
         [HttpGet]
-        [Route("/weather/city")]
+        [Route("city")]
         [ProducesResponseType(typeof(WeatherData), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -151,7 +151,7 @@ namespace weather_backend.Controllers
         /// <response code="503">If the upstream weather provider is unavailable or the circuit breaker is open</response>
         /// <response code="502">If the upstream weather provider returned an error other than not found</response>
         [HttpGet]
-        [Route("/weather/city/{cityId:long}")]
+        [Route("city/{cityId:long}")]
         [ProducesResponseType(typeof(WeatherData), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -187,7 +187,7 @@ namespace weather_backend.Controllers
         /// <response code="503">If the upstream weather provider is unavailable or the circuit breaker is open</response>
         /// <response code="502">If the upstream weather provider returned an error other than not found</response>
         [HttpGet]
-        [Route("/weather/zip")]
+        [Route("zip")]
         [ProducesResponseType(typeof(WeatherData), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

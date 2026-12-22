@@ -125,7 +125,7 @@ namespace Weather.API.IntegrationTests.Controllers
         [Fact]
         public async Task GetCities_WhenNumIsTooLarge_ShouldReturnBadRequest()
         {
-            var client = factory.CreateClient();
+            var client = CreateClientWithStoredCities();
             int limit = 600;
 
             var response = await client.GetAsync($"/city/all?num={limit}");
@@ -138,7 +138,7 @@ namespace Weather.API.IntegrationTests.Controllers
         [InlineData(501)]
         public async Task GetCities_WhenNumIsOutOfRange_ShouldReturnValidationProblemDetails(int num)
         {
-            var client = factory.CreateClient();
+            var client = CreateClientWithStoredCities();
 
             var response = await client.GetAsync($"/city/all?num={num}");
 

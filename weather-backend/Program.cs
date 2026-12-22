@@ -17,4 +17,9 @@ await app.RunWithTasksAsync();
 /// Declared so the integration tests can use <c>WebApplicationFactory&lt;Program&gt;</c>; top-level statements
 /// otherwise generate an internal Program class.
 /// </summary>
-public partial class Program;
+public partial class Program
+{
+    protected Program()
+    {
+    }
+}

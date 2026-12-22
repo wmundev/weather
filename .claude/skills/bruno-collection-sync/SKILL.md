@@ -37,9 +37,8 @@ For each controller, resolve the full path by combining:
   name minus the `Controller` suffix (`LanguageTranslatorController` →
   `LanguageTranslator`), and Bruno must use that exact casing.
 - The method-level `[Route(...)]`. **A leading `/` makes it absolute** and
-  discards the class-level prefix. `WeatherForecastController` (`/weather/*`) and
-  `AcademicController` (`/academic`) have no class-level route and use absolute
-  method routes throughout.
+  discards the class-level prefix. `AcademicController` (`/academic`) has no
+  class-level route and uses an absolute method route.
 
 Also capture, per action:
 

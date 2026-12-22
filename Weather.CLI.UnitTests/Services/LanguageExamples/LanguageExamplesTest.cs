@@ -10,7 +10,7 @@ namespace Weather.CLI.UnitTests.Services.LanguageExamples
         {
             var received = (0, 0);
 
-            new DelegateExample().InvokeWithPair((first, second) => received = (first, second));
+            DelegateExample.InvokeWithPair((first, second) => received = (first, second));
 
             Assert.Equal((1, 2), received);
         }

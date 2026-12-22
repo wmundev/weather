@@ -41,11 +41,17 @@ namespace Weather.CLI.Services
                 // outside the try block, so the catch below could never observe it.
                 return await func();
             }
-            catch (Exception e)
+            catch (Exception e) when (LogFailure(e))
             {
-                _logger.LogError(e, "An error occurred while executing the function.");
+                // Never entered: LogFailure returns false, so the original exception carries on to the caller.
                 throw;
             }
+        }
+
+        private bool LogFailure(Exception exception)
+        {
+            _logger.LogError(exception, "An error occurred while executing the function.");
+            return false;
         }
     }
 }

@@ -76,7 +76,7 @@ namespace weather_backend.Controllers
             return Ok(new { result = foo.ToString(), time = elapsedMs });
         }
 
-        private ObjectResult RedisNotConfigured()
+        private static ObjectResult RedisNotConfigured()
         {
             return ProblemResults.ServiceUnavailable("Redis is not configured.",
                 "Set Redis:ConnectionString to enable the Redis endpoints.");

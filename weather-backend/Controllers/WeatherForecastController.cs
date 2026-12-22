@@ -97,7 +97,7 @@ namespace weather_backend.Controllers
         /// </summary>
         /// <param name="cityName">City name (required)</param>
         /// <param name="stateCode">State code (optional, only for US locations)</param>
-        /// <param name="countryCode">Country code (optional, ISO 3166 country codes)</param>
+        /// <param name="countryCode">Country code (optional, ISO 3166 country codes). Defaults to US when a state code is given.</param>
         /// <param name="units">Units of measurement: Standard (Kelvin), Metric (Celsius), or Imperial (Fahrenheit). Default is Metric.</param>
         /// <param name="lang">Language code for the output (e.g., en, es, fr, de, etc.)</param>
         /// <returns>Current weather data for the specified city</returns>

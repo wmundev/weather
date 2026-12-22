@@ -267,6 +267,7 @@ namespace weather_backend.Hosting
             // services.AddSingleton<IKafkaProducer, KafkaProducer>();
             services.AddHostedService<Scheduler>();
             // services.AddHostedService<KafkaHostedService>();
+            services.AddHostedService<CityListDownloadService>();
         }
 
         private static void AddApiDocumentation(this IServiceCollection services)

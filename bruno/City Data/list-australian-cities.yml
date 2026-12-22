@@ -31,5 +31,5 @@ docs: |-
   A `num` outside 1-500 fails `[Range]` validation and returns `400` with a
   `ValidationProblemDetails` body, before the city list is read.
 
-  No status assert: the city list is a gitignored file. Fetch it once with
-  `scripts/download-city-list.sh`; without it the API answers `503`.
+  No status assert: the city list is a gitignored file, which the API downloads at
+  startup in Development when it is missing. Until it is there the API answers `503`.

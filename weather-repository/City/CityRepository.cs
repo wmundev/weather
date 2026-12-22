@@ -8,7 +8,8 @@ namespace weather_repository.City
 {
     public class CityRepository : ICityRepository
     {
-        private const string DefaultCityListPath = "Assets/city.list.json";
+        /// <summary>Where the dataset is read from, relative to the working directory.</summary>
+        public const string DefaultCityListPath = "Assets/city.list.json";
 
         private readonly Lock _allCitiesLock = new();
         private readonly string _cityListPath;

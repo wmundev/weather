@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using weather_backend.HostedService;
 using weather_backend.Services.Scheduler;
 
 namespace Weather.API.IntegrationTests.setup
@@ -55,14 +56,16 @@ namespace Weather.API.IntegrationTests.setup
             });
 
             // The daily digest would call OpenWeatherMap and Parameter Store and send a real email if a test run
-            // crossed 22:00 UTC. No test drives it through the host; SchedulerTest in weather-test covers it.
+            // crossed 22:00 UTC, and the test host runs as Development, so the city list download would fetch 4 MB.
+            // No test drives either through the host; weather-test covers both.
             builder.ConfigureTestServices(services =>
             {
-                var scheduler = services.SingleOrDefault(descriptor =>
-                    descriptor.ServiceType == typeof(IHostedService) && descriptor.ImplementationType == typeof(Scheduler));
-                if (scheduler is not null)
+                var hostedServices = services.Where(descriptor =>
+                    descriptor.ServiceType == typeof(IHostedService)
+                    && (descriptor.ImplementationType == typeof(Scheduler) || descriptor.ImplementationType == typeof(CityListDownloadService))).ToList();
+                foreach (var hostedService in hostedServices)
                 {
-                    services.Remove(scheduler);
+                    services.Remove(hostedService);
                 }
             });
         }

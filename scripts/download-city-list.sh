@@ -1,7 +1,7 @@
 #!/bin/sh
 # Downloads the OpenWeatherMap city list to weather-backend/Assets/city.list.json, which GET /city/all reads.
-# The file is about 40 MB and gitignored, so the deploy workflow runs this before publishing and a fresh
-# clone needs it once. Needs curl, gzip and jq.
+# The file is about 40 MB and gitignored, so the deploy workflow runs this before publishing. A local API
+# downloads it by itself (CityListDownloadService). Needs curl, gzip and jq.
 #
 # Exits non-zero, leaving any existing file alone, unless the download is complete and usable: OpenWeatherMap
 # publishes no checksum and may update the file at any time, so the content itself is checked.

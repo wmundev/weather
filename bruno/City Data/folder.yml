@@ -8,9 +8,10 @@ request:
 
 docs:
   content: |-
-    `CityController` - the Australian city list loaded at startup, plus per-city
-    lookups backed by DynamoDB.
+    `CityController` - the Australian city list, plus per-city lookups backed by
+    DynamoDB.
 
-    Requires DynamoDB to be reachable. See `database/dynamodb/` for the local
+    The list needs `scripts/download-city-list.sh` to have been run once. The
+    per-city lookup needs DynamoDB to be reachable. See `database/dynamodb/` for the local
     container setup.
   type: text/markdown

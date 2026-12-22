@@ -1,3 +1,5 @@
+using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -89,36 +91,35 @@ namespace Weather.API.IntegrationTests.Controllers
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 
-        // doesn't work without json file
-        // [Fact]
-        // public async Task GetCities_Default_ReturnsCities()
-        // {
-        //     var client = factory.CreateClient();
-        //
-        //     var response = await client.GetAsync("/city/all");
-        //
-        //     response.EnsureSuccessStatusCode();
-        //     var content = await response.Content.ReadAsStringAsync();
-        //     var cities = JsonSerializer.Deserialize<DynamoDbCity[]>(content, Constants.CamelCaseJsonOptions); // Returns IEnumerable<City> which serializes to array
-        //
-        //     Assert.NotNull(cities);
-        //     Assert.NotEmpty(cities);
-        // }
-
         [Fact]
-        public async Task GetCities_WhenNumIsGiven_ShouldReturnAtMostThatMany()
+        public async Task GetCities_WhenNumIsGiven_ShouldReturnThatManyAustralianCities()
         {
-            var client = factory.CreateClient();
-            int limit = 5;
+            var client = CreateClientWithStoredCities();
 
-            var response = await client.GetAsync($"/city/all?num={limit}");
+            var response = await client.GetAsync("/city/all?num=5");
 
             response.EnsureSuccessStatusCode();
-            var content = await response.Content.ReadAsStringAsync();
-            var cities = JsonSerializer.Deserialize<City[]>(content, Constants.CamelCaseJsonOptions);
-
+            var cities = await response.Content.ReadFromJsonAsync<City[]>(Constants.CamelCaseJsonOptions);
             Assert.NotNull(cities);
-            Assert.True(cities.Length <= limit);
+            Assert.Equal(5, cities.Length);
+            Assert.All(cities, city => Assert.Equal("AU", city.Country));
+        }
+
+        [Fact]
+        public async Task GetCities_WhenTheDatasetIsUnavailable_ShouldReturn503()
+        {
+            var cityRepository = StoredCities();
+            cityRepository.GetAllCitiesFromJsonFile()
+                .Returns(_ => throw new CityDatasetUnavailableException("/app/city.list.json", new FileNotFoundException()));
+            var client = CreateClientWithStoredCities(cityRepository);
+
+            var response = await client.GetAsync("/city/all");
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.Contains("City list unavailable.", body);
+            // The exception text names a path on the server.
+            Assert.DoesNotContain("city.list.json", body);
         }
 
         [Fact]
@@ -152,16 +153,16 @@ namespace Weather.API.IntegrationTests.Controllers
         [Theory]
         [InlineData(1)]
         [InlineData(500)]
-        public async Task GetCities_WhenNumIsAtABound_ShouldReturnOk(int num)
+        public async Task GetCities_WhenNumIsAtABound_ShouldReturnThatMany(int num)
         {
-            var client = factory.CreateClient();
+            var client = CreateClientWithStoredCities();
 
             var response = await client.GetAsync($"/city/all?num={num}");
 
             response.EnsureSuccessStatusCode();
             var cities = await response.Content.ReadFromJsonAsync<City[]>(Constants.CamelCaseJsonOptions);
             Assert.NotNull(cities);
-            Assert.True(cities.Length <= num);
+            Assert.Equal(num, cities.Length);
         }
 
         /// <summary>
@@ -171,6 +172,15 @@ namespace Weather.API.IntegrationTests.Controllers
         private static ICityRepository StoredCities()
         {
             var cityRepository = Substitute.For<ICityRepository>();
+            // Every other city is Australian, with more of them than the largest num.
+            cityRepository.GetAllCitiesFromJsonFile().Returns(Enumerable.Range(1, 1200).Select(id => new City
+            {
+                Id = id,
+                Name = $"City {id}",
+                State = "",
+                Country = id % 2 == 0 ? "AU" : "NZ",
+                Coordinate = new Coordinate { Latitude = -37, Longitude = 144 }
+            }).ToArray());
             cityRepository.GetCity(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns((DynamoDbCity?)null);
             cityRepository.GetCity("Melbourne", Arg.Any<CancellationToken>()).Returns(new DynamoDbCity
             {

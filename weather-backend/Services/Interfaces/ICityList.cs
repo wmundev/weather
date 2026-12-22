@@ -13,6 +13,7 @@ namespace weather_backend.Services.Interfaces
         /// </summary>
         Task PopulateDynamoDbDatabase(CancellationToken cancellationToken = default);
 
+        /// <exception cref="weather_repository.City.CityDatasetUnavailableException">The bundled dataset is missing or cannot be read.</exception>
         IEnumerable<City> GetAllCitiesInAustralia();
 
         /// <summary>

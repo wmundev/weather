@@ -16,4 +16,9 @@
     <ProjectReference Include="..\weather-domain\weather-domain.csproj"/>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Lets the unit tests point CityRepository at their own dataset file without making that public API. -->
+    <InternalsVisibleTo Include="weather-test"/>
+  </ItemGroup>
+
 </Project>

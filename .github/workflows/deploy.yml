@@ -37,6 +37,11 @@ jobs:
         with:
           dotnet-version: 10.x
 
+      # Gitignored because of its size, so the checkout does not have it. Fails the job, before anything is
+      # released, when the file cannot be downloaded or is not usable.
+      - name: Download city list
+        run: sh scripts/download-city-list.sh
+
       - name: Install AWS .NET Deployment Tool
         run: dotnet tool install --global AWS.Deploy.Tools --version 2.0.4
 

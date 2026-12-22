@@ -6,17 +6,21 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using weather_backend.Contracts.Responses;
+using weather_backend.Http;
 using weather_backend.Services.Interfaces;
 using weather_domain.Entities;
+using weather_repository.City;
 
 namespace weather_backend.Controllers
 {
     [ApiController]
     [Route("city")]
-    public class CityController(ICityList cityList) : ControllerBase
+    public class CityController(ICityList cityList, ILogger<CityController> logger) : ControllerBase
     {
         private readonly ICityList _cityList = cityList ?? throw new ArgumentNullException(nameof(cityList));
+        private readonly ILogger<CityController> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         /// <summary>
         /// Retrieves a list of cities in Australia, limited by the specified number of cities.
@@ -27,15 +31,26 @@ namespace weather_backend.Controllers
         /// </returns>
         /// <response code="200">Returns up to <paramref name="numberOfCities"/> Australian cities.</response>
         /// <response code="400">If <c>num</c> is outside 1-500 or not an integer; the body is a <see cref="ValidationProblemDetails"/>.</response>
+        /// <response code="503">If the bundled city dataset is missing or cannot be read.</response>
         [HttpGet]
         [Route("all")]
         [ProducesResponseType(400, Type = typeof(ValidationProblemDetails))]
         [ProducesResponseType(200, Type = typeof(IEnumerable<City>))]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status503ServiceUnavailable)]
         public ActionResult<IEnumerable<City>> GetCities([FromQuery(Name = "num"), Range(1, 500, ErrorMessage = "num must be between 1 and 500.")] int numberOfCities = 100)
         {
             // [ApiController] rejects an out-of-range num with a 400 ValidationProblemDetails before this runs.
-            var allCitiesInAustralia = _cityList.GetAllCitiesInAustralia().Take(numberOfCities);
-            return Ok(allCitiesInAustralia);
+            try
+            {
+                var allCitiesInAustralia = _cityList.GetAllCitiesInAustralia().Take(numberOfCities);
+                return Ok(allCitiesInAustralia);
+            }
+            catch (CityDatasetUnavailableException ex)
+            {
+                _logger.LogError(ex, "City dataset unavailable");
+                return ProblemResults.ServiceUnavailable("City list unavailable.",
+                    "The city dataset is not installed on this server.");
+            }
         }
 
         // [HttpGet]

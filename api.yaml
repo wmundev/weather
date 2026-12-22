@@ -143,6 +143,18 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/City'
+        '503':
+          description: Service Unavailable
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   '/city/{name}':
     get:
       tags:

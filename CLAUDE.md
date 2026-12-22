@@ -94,6 +94,9 @@ tooling such as the Bruno CLI.
 - `GET /weather` is **legacy** and **uncached** - every call spends OpenWeatherMap
   quota. Never use it for smoke or load testing. It sends no email; the daily
   digest email comes from the `Scheduler` hosted service at 22:00 UTC.
+- `GET /city/all` reads `weather-backend/Assets/city.list.json`, a gitignored 40 MB file,
+  and answers `503` without it. Run `scripts/download-city-list.sh` once per clone; the
+  deploy workflow runs it too, and stops the deploy if the download is not usable.
 - `GET /api/prime-number` is gated behind the `primenumber` ConfigCat flag and
   returns `400 "Not enabled"` when off.
 - `POST /api/LanguageTranslator/generate` is a deliberate no-op - the AWS

@@ -12,6 +12,10 @@ namespace weather_backend.HostedService
         ValueTask<Func<CancellationToken, ValueTask>> DequeueAsync(
             CancellationToken cancellationToken);
 
-        Task CompletionAsync();
+        /// <summary>
+        /// Stops the queue taking new items. Items already queued can still be dequeued; after the last one,
+        /// <see cref="DequeueAsync"/> throws <see cref="System.Threading.Channels.ChannelClosedException"/>.
+        /// </summary>
+        void Complete();
     }
 }

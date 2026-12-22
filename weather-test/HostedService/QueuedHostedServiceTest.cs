@@ -36,6 +36,60 @@ namespace weather_test.HostedService
         }
 
         [Fact]
+        public async Task StopAsync_WhenAnItemIsRunning_ShouldLetItFinish()
+        {
+            var queue = new DefaultBackgroundTaskQueue(10);
+            var sut = new QueuedHostedService(queue, new RecordingLogger<QueuedHostedService>());
+            var started = new TaskCompletionSource();
+            var release = new TaskCompletionSource();
+            var finished = false;
+
+            await sut.StartAsync(CancellationToken.None);
+            await queue.QueueBackgroundWorkItemAsync(async token =>
+            {
+                started.SetResult();
+                await release.Task.WaitAsync(token);
+                finished = true;
+            });
+            await started.Task;
+
+            var stopping = sut.StopAsync(CancellationToken.None);
+            // Long enough for a premature cancellation to reach the item before it is released.
+            await Task.Delay(100);
+            release.SetResult();
+            await stopping;
+
+            Assert.True(finished);
+        }
+
+        [Fact]
+        public async Task StopAsync_WhenTheShutdownTimeoutPasses_ShouldCancelTheRunningItemAndReturn()
+        {
+            var queue = new DefaultBackgroundTaskQueue(10);
+            var logger = new RecordingLogger<QueuedHostedService>();
+            var sut = new QueuedHostedService(queue, logger);
+            var started = new TaskCompletionSource();
+            var cancelled = new TaskCompletionSource();
+
+            await sut.StartAsync(CancellationToken.None);
+            await queue.QueueBackgroundWorkItemAsync(async token =>
+            {
+                token.Register(cancelled.SetResult);
+                started.SetResult();
+                await Task.Delay(Timeout.Infinite, token);
+            });
+            await queue.QueueBackgroundWorkItemAsync(_ => ValueTask.CompletedTask);
+            await started.Task;
+
+            using var shutdownTimeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+            await sut.StopAsync(shutdownTimeout.Token).WaitAsync(TimeSpan.FromSeconds(10));
+
+            await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Contains(logger.Messages, message => message.Contains("Shutdown timed out", StringComparison.Ordinal));
+            Assert.DoesNotContain(logger.Messages, message => message.Contains("flushed", StringComparison.Ordinal));
+        }
+
+        [Fact]
         public async Task StopAsync_WhenCalledTwice_ShouldNotThrow()
         {
             var sut = new QueuedHostedService(new DefaultBackgroundTaskQueue(10), new RecordingLogger<QueuedHostedService>());

@@ -18,7 +18,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     steps:
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v5
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -26,11 +26,20 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          # A workflow_run event checks out the latest commit on main by default, which is not
-          # necessarily the commit CI just verified - another push may have landed while CI ran.
-          # Pin to the verified commit; a manual dispatch has no workflow_run and falls back to
-          # the dispatched ref.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Full history, so the next step can find the verified commit and check that it is on main.
+          fetch-depth: 0
+
+      # A workflow_run event checks out the latest commit on main, which is not necessarily the commit CI
+      # just verified - another push may have landed while CI ran. Move to the verified commit, but only if
+      # it is part of main's history: this job holds the AWS credentials, so it must never run code from a
+      # fork or an unmerged branch. A manual dispatch has no workflow_run and keeps the dispatched ref.
+      - name: Switch to the commit CI verified
+        if: github.event_name == 'workflow_run'
+        env:
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          git merge-base --is-ancestor "$VERIFIED_SHA" HEAD || { echo "::error::$VERIFIED_SHA is not on main, refusing to deploy it."; exit 1; }
+          git checkout --detach "$VERIFIED_SHA"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6

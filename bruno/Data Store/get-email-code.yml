@@ -21,7 +21,7 @@ settings:
 docs: |-
   `GET /api/email/code`
 
-  Loads the stored email code from DynamoDB and returns it as an
+  Returns a fixed placeholder email code as an
   `EmailCodeResponse` (`id`, `code`, `email`). Requires the `X-Api-Key` header.
 
   | Header      | Required | Notes                                         |

@@ -210,7 +210,7 @@ Match these; do not invent new ones.
   the endpoint reliably returns 200 with no external dependency. Omit the assert
   and say why in `docs` when the result depends on a feature flag, a race, an
   unseeded data store, or the caller's IP - see `Geolocation/get-location.yml`,
-  `Prime Number/check-prime-number.yml`, and `Data Store/get-song-title.yml`.
+  `Prime Number/check-prime-number.yml`, and `City Data/list-australian-cities.yml`.
 - **Cover documented failure modes.** If the action has a
   `[ProducesResponseType(400)]` branch that is easy to trigger, add a sibling
   request asserting it, named `... - Invalid (400)` or `... - Over Limit (400)`.

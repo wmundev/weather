@@ -8,7 +8,6 @@ request:
 
 docs:
   content: |-
-    DynamoDB-backed endpoints - `EmailController` and `MusicController`. Both need
-    the DynamoDB tables provisioned (`weather-infra/dynamodb.tf`, or the local
-    container under `database/dynamodb/`).
+    `EmailController` and `MusicController`. Both return fixed placeholder values
+    for now; nothing stores the real ones.
   type: text/markdown

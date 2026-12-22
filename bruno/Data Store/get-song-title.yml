@@ -8,6 +8,12 @@ http:
   url: "{{baseUrl}}/api/music/song-title"
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
 settings:
   encodeUrl: true
   timeout: 0
@@ -18,9 +24,4 @@ settings:
 docs: |-
   `GET /api/music/song-title`
 
-  Demonstrates `CancellationToken` handling: the controller starts the DynamoDB
-  load and then **immediately cancels it**. If the cancellation wins you get
-  `400` with `ProblemDetails { type: "typeisfailed", detail: "Failed" }`; if the
-  load completes first you get `200` with the song title.
-
-  The outcome is a race, so no status assertion is set.
+  Returns a fixed placeholder song title.

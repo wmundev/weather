@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using weather_repository.City;
-using weather_repository.EmailCode;
-using weather_repository.Music;
 
 namespace weather_repository
 {
@@ -10,8 +8,6 @@ namespace weather_repository
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
         {
             services.AddSingleton<ICityRepository, CityRepository>();
-            services.AddSingleton<IEmailCodeRepository, EmailCodeRepository>();
-            services.AddSingleton<IMusicRepository, MusicRepository>();
             return services;
         }
     }

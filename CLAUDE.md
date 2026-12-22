@@ -11,7 +11,7 @@ AWS Elastic Beanstalk via `aws-dotnet-deploy`.
 | `weather-backend/`              | ASP.NET Core API - controllers, services, hosted services |
 | `weather-backend/Contracts/`    | API request and response DTOs (`Requests/`, `Responses/`) |
 | `weather-application/`          | Application services (`EncryptionService`)          |
-| `weather-repository/`           | Data access - city, email-code and music repositories, DynamoDB entities |
+| `weather-repository/`           | Data access - city repository, DynamoDB entities                  |
 | `weather-domain/`               | Plain domain entities (`City`, `Coordinate`) - no persistence types |
 | `Weather.CLI/`                  | Console app - algorithm scratchpad                  |
 | `weather-test/`                 | API unit tests                                      |
@@ -101,8 +101,8 @@ tooling such as the Bruno CLI.
   returns `400 "Not enabled"` when off.
 - `POST /api/LanguageTranslator/generate` is a deliberate no-op - the AWS
   Translate call is commented out so test runs do not spend credits.
-- `GET /api/music/song-title` cancels its own DynamoDB load, so its status code
-  is a race by design.
+- `GET /api/email/code` and `GET /api/music/song-title` return fixed placeholder values
+  for now; neither has a data store.
 - `KafkaController` is entirely commented out.
 - `GET /api/email/code` needs an `X-Api-Key` header matching `EmailCode:ApiKey`
   (env var `EmailCode__ApiKey`; set from the `EMAIL_CODE_API_KEY` GitHub secret on

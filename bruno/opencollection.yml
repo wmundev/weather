@@ -48,7 +48,7 @@ docs:
 
     - **Weather / City** - OpenWeatherMap API key + DynamoDB
     - **Redis Feature** - a reachable Redis instance
-    - **Email / Music** - DynamoDB tables
+    - **Email** - an `X-Api-Key` configured on the API
     - **Prime Number** - the `primenumber` ConfigCat feature flag must be on
     - **Geolocation** - outbound access to the IP geolocation provider
 

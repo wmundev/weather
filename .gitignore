@@ -92,6 +92,7 @@ database/dynamodb/docker/dynamodb/shared-local-instance.db
 bruno/.env
 bruno/.env.*
 weather-backend/Assets/city.list.json
+weather-backend/Assets/city.list.json.tmp
 weather-backend/database/docker-compose.yml
 
 # Merged from the per-project .gitignore files that weather-backend, weather-test and

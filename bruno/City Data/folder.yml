@@ -11,7 +11,7 @@ docs:
     `CityController` - the Australian city list, plus per-city lookups backed by
     DynamoDB.
 
-    The list needs `scripts/download-city-list.sh` to have been run once. The
+    A local API downloads the list on its first start, which takes a few seconds. The
     per-city lookup needs DynamoDB to be reachable. See `database/dynamodb/` for the local
     container setup.
   type: text/markdown

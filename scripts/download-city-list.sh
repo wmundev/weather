@@ -16,7 +16,8 @@ mkdir -p "$(dirname "$target")"
 workdir=$(mktemp -d)
 trap 'rm -rf "$workdir"' EXIT
 
-curl --fail --silent --show-error --location --retry 5 --retry-all-errors --connect-timeout 10 --max-time 120 \
+# --proto also covers redirects, so the download can never fall back to plain HTTP.
+curl --fail --silent --show-error --proto '=https' --location --retry 5 --retry-all-errors --connect-timeout 10 --max-time 120 \
   --output "$workdir/city.list.json.gz" "$url"
 gzip -dc "$workdir/city.list.json.gz" > "$workdir/city.list.json"
 
